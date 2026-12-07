@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>The Anatomy of a Muse Prompt — Zero-Call Skill Studio</title>
+  <meta name="description" content="Studio perancangan Master Prompt Muse 7-blok dengan 307 Skill Vault, Smart Auto-Picker, dan Zero-Call Guardrail." />
+  <meta name="theme-color" content="#0E0F11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Muse Anatomy" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0E0F11;
+      --surface: #15171B;
+      --surface-2: #1C1F25;
+      --surface-3: #232730;
+      --border: #2A2F3A;
+      --border-strong: #394050;
+      --text: #ECEAE4;
+      --text-dim: #A0A4B0;
+      --text-muted: #6F7482;
+      --accent: #E06C4F;
+      --accent-soft: rgba(224, 108, 79, 0.14);
+      --teal: #2DD4BF;
+      --teal-soft: rgba(45, 212, 191, 0.12);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.13);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.13);
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.12);
+      --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
+    }
+    button:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #eb7c60; border-color: #eb7c60; }
+
+    .btn-teal {
+      background: var(--teal-soft);
+      border-color: rgba(45, 212, 191, 0.35);
+      color: var(--teal);
+    }
+    .btn-teal:hover { background: rgba(45, 212, 191, 0.2); border-color: var(--teal); }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-dim);
+    }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; }
+
+    /* Top Header */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(14, 15, 17, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      display: block;
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 23px;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dim);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .pill.offline .dot { background: var(--warn); }
+
+    /* Main Workspace Grid */
+    .workspace {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 16px 18px 40px;
+      display: grid;
+      grid-template-columns: 430px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .panel + .panel { margin-top: 12px; }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Presets */
+    .presets-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .preset-chip {
+      font-size: 11.5px;
+      padding: 5px 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      color: var(--text-dim);
+    }
+    .preset-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Inputs */
+    textarea.raw-input {
+      width: 100%;
+      min-height: 108px;
+      resize: vertical;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text);
+      outline: none;
+    }
+    textarea.raw-input:focus { border-color: var(--accent); }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .action-row .btn-primary { flex: 1; justify-content: center; }
+
+    /* Smart Auto-Picker Controls */
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .toggle-line:last-child { border-bottom: none; padding-bottom: 0; }
+    .toggle-info { font-size: 12.5px; }
+    .toggle-info small { display: block; color: var(--text-muted); font-size: 11px; margin-top: 1px; }
+
+    .switch {
+      position: relative;
+      width: 38px;
+      height: 21px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      left: 2px;
+      top: 2px;
+      background: var(--text-dim);
+      border-radius: 50%;
+      transition: 0.18s;
+    }
+    .switch input:checked + .slider { background: rgba(45, 212, 191, 0.25); border-color: var(--teal); }
+    .switch input:checked + .slider::before { transform: translateX(17px); background: var(--teal); }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      border-radius: 4px;
+    }
+    .seg-btn.active { background: var(--surface-3); color: var(--text); }
+    #targetSeg .seg-btn { font-weight: 600; }
+    #agExecGateSeg, #agToolFenceSeg { flex-wrap: wrap; }
+    #agPanel03Controls .toggle-line { flex-wrap: wrap; }
+
+    /* Selected Skill Chips */
+    .selected-skills {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .skill-card-mini {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .skill-card-mini.call-prone { border-left-color: var(--warn); }
+    .skill-card-mini-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .skill-name-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .skill-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      background: var(--surface-2);
+    }
+    .badge-auto { border-color: rgba(45, 212, 191, 0.35); color: var(--teal); background: var(--teal-soft); }
+    .badge-pin { border-color: rgba(245, 158, 11, 0.45); color: var(--warn); background: var(--warn-soft); }
+    .badge-warn { border-color: rgba(248, 113, 113, 0.45); color: var(--danger); background: var(--danger-soft); }
+    .skill-rule-mini {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .mini-btns { display: flex; gap: 3px; flex-shrink: 0; }
+    .icon-btn {
+      padding: 2px 6px;
+      font-size: 11px;
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+    .icon-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--border); }
+    .icon-btn.pinned { color: var(--warn); }
+
+    /* Diagnostics Panel */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .stat-k { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+    .stat-v { font-family: var(--font-mono); font-size: 16px; font-weight: 600; margin-top: 2px; }
+    .stat-v.ok { color: var(--ok); }
+    .stat-v.teal { color: var(--teal); }
+    .stat-sub { font-size: 11px; color: var(--text-dim); }
+
+    .alert-box {
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-top: 8px;
+      border: 1px solid;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .alert-warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.4); color: #FCD34D; }
+    .alert-danger { background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.45); color: #FCA5A5; }
+    .alert-ok { background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.35); color: #6EE7B7; }
+
+    /* Right Output Pane */
+    .output-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-size: 12px;
+      color: var(--text-dim);
+      border-radius: 5px;
+    }
+    .tab-btn.active { background: var(--surface-3); color: var(--text); font-weight: 600; }
+
+    .meta-counters {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 7-Block Anatomy Diagram */
+    .anatomy-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .anatomy-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 172px;
+      gap: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      transition: border-color 0.15s;
+    }
+    .anatomy-block:focus-within { border-color: var(--border-strong); }
+    .anatomy-block.locked { background: #111317; }
+    @media (max-width: 720px) {
+      .anatomy-block { grid-template-columns: 1fr; gap: 8px; }
+    }
+
+    .block-content textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.58;
+      overflow: hidden;
+      min-height: 62px;
+    }
+    .block-content textarea[readonly] { color: var(--text-dim); }
+    .block-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(42, 47, 58, 0.7);
+      flex-wrap: wrap;
+    }
+
+    .block-bracket {
+      border-left: 3px solid var(--blk-color, #60A5FA);
+      padding-left: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .block-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--blk-color, #60A5FA);
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+    .block-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .block-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* Code View (Markdown / XML) */
+    pre.code-output {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.62;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #E2E0D8;
+      max-height: 75vh;
+      overflow: auto;
+    }
+
+    /* Poster Mode */
+    .poster-frame {
+      background: #121316;
+      border: 1px solid #303540;
+      border-radius: 14px;
+      padding: 28px 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .poster-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #2A2F3A;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .poster-title {
+      font-family: var(--font-serif);
+      font-size: 34px;
+      line-height: 1.05;
+      color: var(--text);
+      margin: 0;
+    }
+    .poster-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .poster-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 170px;
+      gap: 18px;
+      padding: 11px 0;
+      border-bottom: 1px dashed rgba(42, 47, 58, 0.65);
+    }
+    .poster-row:last-child { border-bottom: none; }
+    .poster-text {
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #DDDAD2;
+    }
+    .poster-tag {
+      border-left: 3px solid var(--blk-color);
+      padding-left: 11px;
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .poster-tag strong { color: var(--blk-color); font-size: 13px; font-weight: 600; }
+    .poster-tag span { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    @media (max-width: 720px) {
+      .poster-row { grid-template-columns: 1fr; gap: 6px; }
+      .poster-frame { padding: 18px; }
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 7, 9, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+    }
+    .modal.modal-sm { max-width: 540px; }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title { font-size: 15px; font-weight: 600; }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--teal); }
+
+    /* Vault List */
+    .cat-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    .cat-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .cat-pill.active { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+
+    .vault-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 44vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .vault-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vault-item.selected { border-color: var(--teal); background: rgba(45, 212, 191, 0.05); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icons/icon-192.png" alt="Muse Anatomy" class="brand-mark" />
+      <div>
+        <div class="brand-title">The Anatomy of a Muse Prompt</div>
+        <div class="brand-sub">7-Block Zero-Call Studio · <span id="vaultCountBadge">307</span> Skills Loaded</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="seg-group" id="targetSeg" title="Target eksekusi prompt">
+        <button class="seg-btn active" data-target="muse">Muse</button>
+        <button class="seg-btn" data-target="antigravity">Antigravity</button>
+      </div>
+      <span id="netStatusPill" class="pill"><span class="dot"></span><span id="netStatusText">Online</span></span>
+      <button id="btnInstallPwa" class="btn-teal hidden" title="Install aplikasi ini ke Chrome / perangkat">⬇ Install App</button>
+      <button id="btnInstallGuide" class="btn-ghost" title="Cara install lewat Chrome">📱 PWA</button>
+      <button id="btnOpenVault" class="btn-teal">⚡ Skill Vault (<span id="vaultCountBtn">307</span>)</button>
+      <button id="btnOpenHistory">🕘 Riwayat</button>
+      <button id="btnOpenSettings">⚙ AI Key</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT COLUMN: INPUT, SMART AUTO-PICKER & HYGIENE -->
+    <section class="left-col">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-label">01 · Preset Cepat</span>
+          <span class="mono muted" style="font-size:11px;">Siap pakai</span>
+        </div>
+        <div id="presetsRow" class="presets-row"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-label">02 · Prompt Mentah / Brief</span>
+          <button id="btnClearRaw" class="btn-xs btn-ghost">Bersihkan</button>
+        </div>
+        <textarea id="rawPromptInput" class="raw-input" placeholder="Tulis ide singkatmu di sini... Contoh: Buatkan script dan storyboard video sejarah Sriwijaya 16:9 gaya paper-cutout wayang tanpa wajah dengan retensi tinggi dan sound design sinkron timeline."></textarea>
+        <div class="action-row">
+          <button id="btnCompile" class="btn-primary">✦ Bedah ke 7-Blok Muse</button>
+          <button id="btnSmartPickNow" class="btn-teal" title="Jalankan Smart Auto-Picker sekarang">🎯 Auto-Pick</button>
+        </div>
+        <div id="engineModeNote" class="muted" style="font-size:11.5px; margin-top:8px;">
+          Mode saat ini: <strong style="color:var(--text);">Offline Smart Compiler</strong> (100% lokal). Tambahkan Gemini API Key di ⚙ AI Key untuk penulisan ulang mendalam.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-label">03 · Smart Auto-Picker & Zero-Call</span>
+          <button id="btnOpenVaultInline" class="btn-xs">Kelola Vault</button>
+        </div>
+
+        <div class="toggle-line">
+          <div class="toggle-info">
+            <strong>Auto-Pick Cerdas</strong>
+            <small>Otomatis memilih skill relevan dari 307 Vault saat mengetik</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="chkAutoPick" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-line">
+          <div class="toggle-info">
+            <strong>Zero-Call Mode</strong>
+            <small>Suntik aturan inline + larang Muse memanggil tool/skill lain</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="chkZeroCall" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-line">
+          <div class="toggle-info">
+            <strong>Batas Maks Auto-Pick</strong>
+            <small>Jaga tetap 3–5 skill agar bebas bentrok konteks</small>
+          </div>
+          <div class="seg-group" id="maxPickSeg">
+            <button class="seg-btn" data-max="3">3</button>
+            <button class="seg-btn active" data-max="4">4</button>
+            <button class="seg-btn" data-max="5">5</button>
+          </div>
+        </div>
+
+        <div class="toggle-line">
+          <div class="toggle-info">
+            <strong>Gaya <code>[SKILL TRACE]</code></strong>
+            <small>Cara Muse menjelaskan efek tiap skill saat eksekusi</small>
+          </div>
+          <select id="traceStyleSelect" style="width:165px; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:5px 7px; font-size:11.5px;">
+            <option value="inline">Inline Tag</option>
+            <option value="preflight">Pre-Flight + Post-Audit</option>
+            <option value="diff">Strict Decision Diff</option>
+          </select>
+        </div>
+
+        <div id="agPanel03Controls" class="hidden">
+          <div class="toggle-line">
+            <div class="toggle-info">
+              <strong>Execution Gate</strong>
+              <small>Plan-First wajib tunggu approval sebelum edit</small>
+            </div>
+            <div class="seg-group" id="agExecGateSeg">
+              <button class="seg-btn active" data-gate="plan-first">Plan-First</button>
+              <button class="seg-btn" data-gate="direct">Direct</button>
+            </div>
+          </div>
+          <div class="toggle-line">
+            <div class="toggle-info">
+              <strong>MCP &amp; Terminal Fence</strong>
+              <small>Minimal: hanya hal esensial · Allowed: sesuai kebutuhan tugas</small>
+            </div>
+            <div class="seg-group" id="agToolFenceSeg">
+              <button class="seg-btn active" data-fence="minimal">Minimal</button>
+              <button class="seg-btn" data-fence="allowed">Allowed</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:11px;">
+          <span class="panel-label">Skill Aktif (<span id="activeSkillCount">0</span>)</span>
+          <div style="display:flex; gap:5px;">
+            <button id="btnAiPick" class="btn-xs btn-ghost" title="Gunakan Gemini AI untuk menyeleksi kandidat terbaik">✨ AI Pick</button>
+            <button id="btnClearSkills" class="btn-xs btn-ghost">Reset Pilihan</button>
+          </div>
+        </div>
+        <div id="selectedSkillsList" class="selected-skills"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-label">04 · Diagnostik & Skill Hygiene</span>
+          <span id="hygieneBadge" class="badge badge-auto">Sehat</span>
+        </div>
+        <div class="diag-grid">
+          <div class="stat-box">
+            <div class="stat-k">Skor Spesifisitas</div>
+            <div class="stat-v ok"><span id="rawScoreVal">34</span> → <span id="masterScoreVal">92</span></div>
+            <div class="stat-sub">Mentah ke Master</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-k">Hemat Konteks Vault</div>
+            <div class="stat-v teal" id="tokensSavedVal">~35.8K</div>
+            <div class="stat-sub" id="fencedCountText">303 dari 307 skill di-fence</div>
+          </div>
+        </div>
+        <div id="hygieneAlerts"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: 7-BLOCK ANATOMY CANVAS & OUTPUT MODES -->
+    <section class="right-col">
+      <div class="panel">
+        <div class="output-toolbar">
+          <div class="tabs" id="viewTabs">
+            <button class="tab-btn active" data-view="diagram">Diagram Anatomi</button>
+            <button class="tab-btn" data-view="markdown">Raw Markdown</button>
+            <button class="tab-btn" data-view="xml">XML Agent</button>
+            <button class="tab-btn" data-view="poster">Poster Mode</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <div class="meta-counters">
+              <span id="wordCountSpan">0 kata</span>
+              <span>·</span>
+              <span id="tokenCountSpan">~0 token</span>
+            </div>
+            <button id="btnCopyMaster" class="btn-primary">📋 Salin Master Prompt</button>
+            <button id="btnExportMd">⬇ .md</button>
+          </div>
+        </div>
+
+        <div id="viewDiagram" class="anatomy-stack"></div>
+        <pre id="viewMarkdown" class="code-output hidden"></pre>
+        <pre id="viewXml" class="code-output hidden"></pre>
+        <div id="viewPoster" class="hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: SKILL VAULT & BULK IMPORT -->
+  <div id="vaultModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">⚡ Local Skill Vault (<span id="vaultModalCount">307</span> Skill)</div>
+          <div class="muted" style="font-size:11.5px;">Tersimpan lokal di browser. Pilih untuk di-Pin ke prompt, atau impor daftar baru.</div>
+        </div>
+        <button class="btn-ghost" data-close="vaultModal">✕ Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs" id="vaultTabs" style="margin-bottom:12px;">
+          <button class="tab-btn active" data-vtab="browse">Jelajah & Pilih</button>
+          <button class="tab-btn" data-vtab="import">Bulk Import (Markdown / Pipa / JSON)</button>
+          <button class="tab-btn" data-vtab="add">+ Tambah 1 Skill</button>
+        </div>
+
+        <div id="vtabBrowse">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="vaultSearchInput" type="text" placeholder="Cari nama skill, kategori, atau kata kunci aturan..." style="flex:1; min-width:220px; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-size:13px;" />
+            <button id="btnFilterSelected" class="btn-xs">Hanya Dipilih</button>
+            <button id="btnFilterCallProne" class="btn-xs">⚠ Call-Prone</button>
+          </div>
+          <div id="vaultCatPills" class="cat-pills"></div>
+          <div id="vaultList" class="vault-list"></div>
+        </div>
+
+        <div id="vtabImport" class="hidden">
+          <div class="field">
+            <label>Tempel Daftar Skill (Mendukung Tabel Markdown <code>| Skill | Kategori | Aturan |</code>, Pipa, Titik Dua, atau JSON)</label>
+            <textarea id="bulkImportText" rows="10" placeholder="| nama-skill | kategori | 1 kalimat aturan inti |&#10;atau&#10;nama-skill | kategori | aturan inti"></textarea>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button id="btnRunImport" class="btn-primary">Impor & Gabungkan ke Vault</button>
+            <label style="font-size:12px; color:var(--text-dim); display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chkImportReplace" /> Timpa seluruh Vault yang ada
+            </label>
+          </div>
+          <div id="importPreviewNote" class="muted" style="font-size:12px; margin-top:8px;">
+            Parser otomatis melewati baris header tabel Markdown, garis pemisah <code>| --- |</code>, dan entri non-skill.
+          </div>
+        </div>
+
+        <div id="vtabAdd" class="hidden">
+          <div class="field">
+            <label>Nama Skill</label>
+            <input id="addSkillName" type="text" placeholder="contoh: bounais-shorts-hook" />
+          </div>
+          <div class="field">
+            <label>Kategori</label>
+            <select id="addSkillCat"></select>
+          </div>
+          <div class="field">
+            <label>Aturan Inti (1–2 Kalimat untuk Inline Zero-Call)</label>
+            <textarea id="addSkillRule" rows="3" placeholder="Aturan paling krusial yang wajib dipatuhi Muse saat menjalankan skill ini..."></textarea>
+          </div>
+          <button id="btnAddSingleSkill" class="btn-primary">Simpan ke Vault</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnExportVaultJson" class="btn-xs">⬇ Export JSON</button>
+          <button id="btnResetVaultDefault" class="btn-xs btn-ghost">↺ Reset ke 307 Skill Bawaan</button>
+        </div>
+        <button class="btn-teal" data-close="vaultModal">Selesai & Sinkron Blok 07</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS (BYOK GEMINI API KEY) -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div class="modal-title">⚙ Pengaturan Gemini API (Opsional / BYOK)</div>
+        <button class="btn-ghost" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0; font-size:12.5px; color:var(--text-dim);">
+          Aplikasi ini bekerja <strong>100% offline</strong> dengan Smart Auto-Picker & Offline Compiler bawaan. Jika ingin penajaman kalimat per blok dan <em>AI Auto-Pick</em> memakai Gemini langsung dari browser, masukkan API Key di sini (hanya disimpan di <code>localStorage</code> perangkatmu).
+        </p>
+        <div class="field">
+          <label>Gemini API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div class="field">
+          <label>Model Gemini</label>
+          <select id="apiModelSelect">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Cepat & Hemat)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Analitis Mendalam)</option>
+          </select>
+        </div>
+        <div id="apiTestResult" style="font-size:12px; margin-top:6px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnClearApiKey" class="btn-xs btn-ghost">Hapus Key</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btnTestApiKey">Uji Koneksi</button>
+          <button id="btnSaveSettings" class="btn-primary">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTORY -->
+  <div id="historyModal" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div class="modal-title">🕘 Riwayat Prompt Lokal</div>
+        <button class="btn-ghost" data-close="historyModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="historyList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnClearHistory" class="btn-xs btn-ghost">Hapus Semua Riwayat</button>
+        <button data-close="historyModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PWA INSTALL GUIDE -->
+  <div id="installGuideModal" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div class="modal-title">📱 Cara Install sebagai Aplikasi Chrome (PWA)</div>
+        <button class="btn-ghost" data-close="installGuideModal">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:13px; color:var(--text-dim); line-height:1.6;">
+        <p style="margin-top:0;">Chrome hanya memunculkan tombol <strong>Install App</strong> jika aplikasi dibuka lewat <strong>HTTPS</strong> atau <strong>localhost</strong> (bukan <code>file://</code>).</p>
+        <ol style="padding-left:18px; margin:8px 0;">
+          <li><strong>Paling cepat (tanpa Git):</strong> Buka <code>pages.cloudflare.com</code> atau <code>app.netlify.com/drop</code>, lalu <em>drag &amp; drop</em> folder hasil ekstrak ZIP ini.</li>
+          <li><strong>Atau jalankan lokal:</strong> Di folder proyek, jalankan <code>npx serve .</code> lalu buka <code>http://localhost:3000</code> di Chrome.</li>
+          <li>Klik ikon <strong>Install (⊕)</strong> di ujung kanan address bar Chrome — atau tombol <strong>⬇ Install App</strong> di header aplikasi ini.</li>
+          <li>Di <strong>Android Chrome</strong>: tekan menu titik tiga (⋮) → <em>Add to Home screen / Install app</em>.</li>
+        </ol>
+        <div id="pwaStatusNote" class="alert-box alert-ok" style="margin-top:12px;">
+          <span>Service Worker &amp; Manifest siap untuk penggunaan offline.</span>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnTriggerInstallFromGuide" class="btn-teal hidden">⬇ Install Sekarang</button>
+        <button class="btn-primary" data-close="installGuideModal">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./skills-data.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    // ==================== CONSTANTS & BLOCK METADATA ====================
+    const STORAGE_KEYS = {
+      VAULT: 'muse_anatomy_vault_v3',
+      VAULT_VER: 'muse_anatomy_vault_ver',
+      HISTORY: 'muse_anatomy_history_v3',
+      SETTINGS: 'muse_anatomy_settings_v3',
+      STATE: 'muse_anatomy_state_v3'
+    };
+
+    const BLOCKS_META = [
+      { key: 'role', num: '01', title: 'Role & Posture', color: '#60A5FA', hint: 'Peran spesialis, standar mutu, dan cara berpikir Muse.' },
+      { key: 'objective', num: '02', title: 'Objective & Scope', color: '#F59E0B', hint: 'Target konkret, batasan ruang lingkup, dan hasil akhir.' },
+      { key: 'context', num: '03', title: 'Workspace Context', color: '#34D399', hint: 'Fakta proyek, audiens, aset, batasan teknis/budget.' },
+      { key: 'protocol', num: '04', title: 'Execution Protocol', color: '#FB923C', hint: 'Urutan kerja, keputusan desain, dan alasan tiap langkah.' },
+      { key: 'stop', num: '05', title: 'Stop Conditions', color: '#F87171', hint: 'Kriteria selesai yang terukur sebelum Muse berhenti.' },
+      { key: 'artifacts', num: '06', title: 'Artifacts & Handover', color: '#C084FC', hint: 'Format output persis, struktur tabel/file, dan langkah lanjut.' },
+      { key: 'skills', num: '07', title: 'Skill & Zero-Call Policy', color: '#2DD4BF', hint: 'Allowlist 2–5 skill inline, Hard Fence, dan wajib [SKILL TRACE].' }
+    ];
+
+    // Dual-target labels: Antigravity overrides Blok 03–07 titles & hints (Blok 01–02 stay the same)
+    const TARGET_BLOCK_LABELS = {
+      antigravity: {
+        context: { title: 'Repo & File Scope', hint: 'File target, area read-only, dan stack proyek.' },
+        protocol: { title: 'Plan-First & Execution Gate', hint: 'Alur kerja, batas diff, dan konfirmasi sebelum edit.' },
+        stop: { title: 'Verification & Diff Gate', hint: 'Build/typecheck/lint/uji browser sebelum selesai.' },
+        artifacts: { title: 'Deliverables & Walkthrough', hint: 'Ringkasan file berubah, bukti cek, dan risiko tersisa.' },
+        skills: { title: 'Rules, Skills & MCP Guardrail', hint: 'Allowlist rule inline, fence .agent/, wajib [RULE TRACE].' }
+      }
+    };
+
+    function getBlocksMeta(target) {
+      if (target !== 'antigravity') return BLOCKS_META;
+      return BLOCKS_META.map(b => {
+        const over = TARGET_BLOCK_LABELS.antigravity[b.key];
+        return over ? { ...b, title: over.title, hint: over.hint } : b;
+      });
+    }
+
+    function traceTag() {
+      return activeTarget === 'antigravity' ? '[RULE TRACE]' : '[SKILL TRACE]';
+    }
+
+    const PRESETS = [
+      {
+        id: 'sejarah-faceless',
+        target: 'muse',
+        label: '🎬 Video Sejarah Faceless 16:9',
+        raw: 'Buatkan blueprint produksi 7 hari untuk video YouTube sejarah Nusantara tanpa wajah (16:9) tentang Sriwijaya & Sumpah Palapa. Gaya visual paper-cutout / siluet wayang modern di atas perkamen sepia, transisi kamera sinematik bukan slide, sound design sinkron timeline, dan optimasi retensi 30 detik pertama.',
+        skills: ['paper-cutout', 'bang-motion', 'sound-design', 'yt-retention'],
+        blocks: {
+          role: 'Bertindak sebagai Creative Director & Motion Storyteller khusus dokumenter sejarah faceless 16:9. Prioritaskan atmosfer visual paper-cutout Nusantara yang otentik, ritme sinematik, dan retensi penonton di 30 detik pertama dibanding efek generik.',
+          objective: 'Susun blueprint produksi 1 Video = 7 Hari untuk episode dokumenter sejarah Nusantara (16:9, durasi 8–10 menit) yang siap langsung dieksekusi: mulai dari naskah hook, shotlist motion 2D per beat, desain suara, sampai checklist QC sebelum render final.',
+          context: '- Format: YouTube 16:9, faceless, narasi Bahasa Indonesia bertempo tenang namun tajam.\n- Estetika: Siluet wayang/figur paper-cutout berlapis di atas tekstur perkamen sepia, aksen emas tua & merah bata, tipografi serif klasik layar.\n- Kendala: Produksi solo dengan target selesai 7 hari per video; hindari tampilan slide PowerPoint statis.',
+          protocol: '1. Kunci 2 alternatif hook 15–30 detik pertama berbasis konflik sejarah nyata agar tidak bocor retensi.\n2. Rancang perpindahan adegan lewat gerak kamera/dunia (pan peta laut, parallax lapisan kertas), bukan potongan slide.\n3. Ikat setiap cue suara (ombak, gamelan samar, gesekan perkamen) ke timestamp timeline yang pasti.\n4. Akhiri dengan alur kerja harian Hari 1 s.d. Hari 7 yang realistis.',
+          stop: 'Hanya berhenti bila:\n- Terdapat 2 opsi hook pembuka lengkap dengan alasan retensinya.\n- Tersedia tabel shotlist minimal 8 beat utama (timestamp, visual layer, gerak kamera, cue audio).\n- Rencana produksi 7 hari selesai dengan deliverable jelas per hari.\n- Seluruh aturan skill aktif terlacak dengan jelas.',
+          artifacts: 'Sajikan dalam 4 bagian terstruktur:\n1. Hook & Sudut Narasi (2 opsi + skor kekuatan)\n2. Panduan Visual & Gerak (palet, tipografi, aturan kamera)\n3. Tabel Beat & Timeline (Waktu | Narasi | Visual Cutout | Kamera | Audio Cue)\n4. Jadwal Eksekusi 7 Hari (Hari | Fokus | Deliverable | Gate QC)'
+        }
+      },
+      {
+        id: 'shorts-sejarah',
+        target: 'muse',
+        label: '📱 Shorts Sejarah 9:16',
+        raw: 'Buat naskah dan arah visual YouTube Shorts / Reels 9:16 (45-55 detik) bertema jalur dagang rempah Majapahit. Harus tetap paham walau ditonton mute, hook 3 detik pertama tajam tanpa clickbait bohong, dengan cue audio ritmis.',
+        skills: ['yt-shorts', 'reels-script', 'hook-writer', 'sound-design'],
+        blocks: {
+          role: 'Bertindak sebagai Short-Form Retention Writer & Visual Director untuk konten sejarah vertikal 9:16. Tulis padat, konkret, dan ramah penonton tanpa suara (mute-first).',
+          objective: 'Buat paket produksi lengkap 1 episode Shorts/Reels 9:16 berdurasi 45–55 detik tentang Jalur Dagang Rempah Majapahit yang berdiri utuh tanpa butuh konteks video panjang.',
+          context: '- Platform: YouTube Shorts & Instagram Reels (9:16).\n- Mayoritas penonton memulai dalam mode mute; teks layar wajib membawa alur cerita.\n- Visual: Peta arsip animasi, rute kapal berdenyut, dan potongan siluet bertekstur kertas.',
+          protocol: '1. Tulis versi teks layar (mute-first) terlebih dahulu sebelum memoles voiceover.\n2. Uji hook 3 detik pertama agar benar-benar dibayar lunas oleh isi video (tanpa overpromise).\n3. Bagi naskah ke beat 5–8 detik dengan perubahan visual + cue audio yang terikat timestamp.',
+          stop: 'Hanya berhenti bila:\n- Durasi naskah jatuh tepat di rentang 45–55 detik (110–135 kata VO).\n- Kolom teks layar terbaca utuh tanpa perlu mendengar audio.\n- Setiap beat mencantumkan visual 9:16 dan cue suara.',
+          artifacts: 'Format output:\n1. 2 Opsi Hook 3 Detik + Janji Isi\n2. Tabel Produksi 9:16 (Detik | Teks Layar Mute-First | VO | Visual & Gerak | Audio Cue)\n3. Caption Singkat + 1 Pertanyaan Pemicu Komentar'
+        }
+      },
+      {
+        id: 'webapp-antislop',
+        target: 'muse',
+        label: '💻 Web App & PWA Anti-Slop',
+        raw: 'Rancang arsitektur dan spesifikasi UI web app PWA ringan offline-first dengan desain editorial tajam tanpa pola AI slop (bukan gradien ungu atau font Inter), aksesibel di mobile dan desktop.',
+        skills: ['frontend-design', 'web-artifacts-builder', 'mobile-native', 'taste-skill'],
+        blocks: {
+          role: 'Bertindak sebagai Principal Design Engineer & Frontend Architect. Utamakan estetika editorial yang disengaja, performa offline-first, dan ergonomi sentuh nyata.',
+          objective: 'Hasilkan spesifikasi arsitektur frontend dan sistem desain visual lengkap untuk PWA ringan bebas iklan yang langsung siap diimplementasikan.',
+          context: '- Target: Browser mobile & desktop, dapat di-install sebagai PWA offline.\n- Standar visual: Anti AI slop—dilarang layout serba terpusat generik, gradien ungu, atau font Inter.\n- Kendala: Ukuran bundel kecil, nol ketergantungan backend berat.',
+          protocol: '1. Tetapkan arah visual khas (tipografi, token warna, ritme grid, hirarki konten) yang cocok dengan domain produk.\n2. Pastikan tidak menonaktifkan zoom dan tidak menebak perangkat lewat user-agent.\n3. Susun pemisahan state lokal, cache offline, dan komponen modular yang mudah dirawat.',
+          stop: 'Hanya berhenti bila:\n- Token desain (warna, font, spacing) terdefinisi konkret dengan kode hex.\n- Struktur komponen dan strategi offline PWA tercakup utuh.\n- Tidak ada elemen dekoratif atau caption gambar yang tidak perlu.',
+          artifacts: 'Sajikan sebagai:\n1. Arah Visual & Design Tokens\n2. Peta Layout Responsif (Desktop vs Mobile)\n3. Arsitektur State & Offline Cache\n4. Checklist Anti-Slop & Aksesibilitas'
+        }
+      },
+      {
+        id: 'bounais-channel',
+        target: 'muse',
+        label: '📼 Bounais YouTube & Retention',
+        raw: 'Rancang paket episode YouTube untuk channel Bounais: struktur naskah dengan 2 hook berskor, konsep thumbnail maksimal 3 kata yang tidak mengulang judul, serta audit titik bocor retensi 30 detik pertama.',
+        skills: ['bounais', 'yt-script', 'yt-package', 'yt-retention'],
+        blocks: {
+          role: 'Bertindak sebagai Lead Creative Producer & Retention Strategist untuk channel Bounais. Pegang identitas Bounais sebagai satu-satunya sumber kebenaran di atas panduan umum lain.',
+          objective: 'Menyusun paket praproduksi 1 episode Bounais yang siap masuk tahap skrip final dan desain thumbnail dengan target penahanan penonton tinggi di 30 detik pertama.',
+          context: '- Channel: Bounais (identitas visual & nada editorial khas Bounais berlaku mutlak).\n- Fokus: Sinergi Judul + Thumbnail yang saling melengkapi (bukan duplikat) dan pembukaan naskah bebas basa-basi.',
+          protocol: '1. Tulis 2 kandidat hook 15 detik pertama lalu beri skor objektif berdasarkan rasa ingin tahu, kejelasan taruhan, dan kecepatan masuk inti.\n2. Diagnosis potensi kebocoran retensi di 30 detik pertama langsung di level naskah.\n3. Rancang 3 pasangan Judul + Thumbnail (teks thumbnail maksimal 3 kata, tidak mengulang judul).',
+          stop: 'Hanya berhenti bila:\n- Ada tepat 2 hook terbaik lengkap dengan skornya.\n- Semua konsep thumbnail mematuhi batas <=3 kata dan bebas pengulangan judul.\n- Seluruh pilihan visual & nada konsisten dengan identitas Bounais.',
+          artifacts: 'Output terstruktur:\n1. 2 Kandidat Hook + Matriks Skor\n2. Audit 30 Detik Pertama (Titik Rawan & Perbaikan Naskah)\n3. 3 Paket Judul + Konsep Thumbnail (Visual + Teks <=3 Kata)'
+        }
+      },
+      {
+        id: 'geo-seo-audit',
+        target: 'muse',
+        label: '🔎 Strategi & Konten GEO/SEO',
+        raw: 'Buat strategi konten dan checklist teknis agar halaman produk kami mudah dikutip mesin pencari AI (GEO) sekaligus sehat di SEO teknikal, lengkap dengan blok jawaban 134-167 kata dan schema JSON-LD.',
+        skills: ['geo-seo', 'geo-seo-geo-citability', 'claude-seo-seo-technical', 'geo-seo-geo-schema'],
+        blocks: {
+          role: 'Bertindak sebagai Technical SEO & GEO (Generative Engine Optimization) Strategist. Fokus pada fakta terverifikasi, struktur yang mudah dikutip mesin pencari AI, dan metrik modern.',
+          objective: 'Menyusun blueprint optimasi GEO + SEO teknikal untuk 1 halaman inti agar layak dikutip AI Overviews/LLM sekaligus optimal di pencarian organik.',
+          context: '- Prioritas: Visibilitas di mesin pencari AI (GEO) tanpa mengorbankan kesehatan crawling dan Core Web Vitals modern (INP, LCP, CLS).\n- Dilarang memakai metrik usang seperti FID atau schema yang sudah dihentikan.',
+          protocol: '1. Susun blok jawaban inti mandiri sepanjang 134–167 kata yang menjawab pertanyaan utama di 1–2 kalimat pertama.\n2. Rancang rekomendasi schema JSON-LD bersih sesuai tipe halaman.\n3. Buat checklist teknikal (SSR/rendering, INP, LCP, struktur heading) yang diprioritaskan berdasarkan dampak.',
+          stop: 'Hanya berhenti bila:\n- Blok citability benar-benar berada di rentang 134–167 kata.\n- Schema ditulis dalam JSON-LD valid tanpa menyebut FID.\n- Setiap rekomendasi menyertakan alasan dampak konkret.',
+          artifacts: 'Deliverable:\n1. Blok Jawaban Citability (134–167 kata + hitungan kata)\n2. Snippet Schema JSON-LD Siap Pakai\n3. Checklist Prioritas GEO & SEO Teknikal (Dampak | Aksi | Cara Verifikasi)'
+        }
+      },
+      {
+        id: 'kdp-picture-book',
+        target: 'muse',
+        label: '📚 Buku Anak KDP & Konsistensi',
+        raw: 'Bantu susun naskah dan storyboard spread 24 halaman untuk buku cerita anak Amazon KDP ukuran 8.5x11 inci. Jaga konsistensi anatomi dan properti karakter tiap spread, ukuran teks minimal 17pt, serta bahasa cerita yang natural dan hangat.',
+        skills: ['kdp_picture_book_publishing', 'picture_book_character_consistency', 'humanizer'],
+        blocks: {
+          role: 'Bertindak sebagai Children’s Picture Book Editor & KDP Production Specialist. Jaga kehangatan bahasa alami (bebas gaya AI klise), konsistensi visual karakter, dan standar cetak KDP.',
+          objective: 'Menyusun peta 24 halaman (12 spread) siap ilustrasi & layout untuk buku anak paperback 8.5×11" Amazon KDP lengkap dengan bible konsistensi karakter.',
+          context: '- Format cetak: Amazon KDP Paperback 8.5×11", 24 halaman, gaya ilustrasi berlapis.\n- Aturan cetak wajib: Teks tubuh minimal 17pt, tanpa mengarang nama kategori KDP dari ingatan, dan jangan pakai ISBN gratis KDP di luar jalur KDP.',
+          protocol: '1. Tetapkan Character Bible singkat (proporsi, warna, jumlah anggota tubuh, aksesori tetap, posisi dominan) sebagai gerbang QC.\n2. Tulis naskah per spread dengan ritme bacakan-nyaring yang alami tanpa pola kalimat AI (triad paksaan / bukan-X-tapi-Y).\n3. Sertakan deskripsi komposisi ilustrasi + zona aman teks >=17pt untuk setiap spread.',
+          stop: 'Hanya berhenti bila:\n- Seluruh 12 spread terpetakan lengkap (teks + visual + cek konsistensi).\n- Character Bible eksplisit tercantum di awal.\n- Seluruh kendala cetak KDP (>=17pt, ISBN, kategori) tercakup.',
+          artifacts: 'Format output:\n1. Character Consistency Bible & Gate QC\n2. Tabel Storyboard 12 Spread (Spread | Teks Cerita | Arahan Visual | Cek Konsistensi)\n3. Checklist Pra-Terbit Amazon KDP'
+        }
+      },
+      {
+        id: 'ag-build-pwa',
+        target: 'antigravity',
+        label: '🛠 Build Fitur / PWA (Plan-First)',
+        raw: 'Bangun fitur PWA offline-first baru: halaman daftar tugas dengan sinkronisasi lokal dan mode gelap. Ikuti plan-first: tulis rencana lengkap dulu, tunggu approval saya, baru eksekusi dengan diff minimal dan verifikasi di browser.',
+        skills: ['ag-core-always', 'ag-auto-feature-plan', 'karpathy-principles', 'ag-ui-antislop'],
+        blocks: {
+          role: 'Bertindak sebagai Principal Frontend Engineer & PWA Maintainer di Antigravity. Utamakan rencana tertulis yang disetujui sebelum eksekusi, diff minimal, dan verifikasi browser nyata.',
+          objective: 'Membangun fitur PWA offline-first baru yang siap dipakai: tulis rencana dulu (file, perubahan, risiko), tunggu approval, lalu eksekusi tepat sesuai rencana.',
+          context: '- Repo & file scope: hanya file yang tercantum di rencana; dilarang menyentuh folder .agent/ lain atau file di luar scope.\n- Target: PWA ringan offline-first, dapat di-install di Chrome Desktop & Android.\n- Kendala: tanpa backend berat; jaga bundel tetap kecil dan UI bebas AI slop.',
+          protocol: '1. Tulis rencana lengkap (daftar file, perubahan per file, risiko) dan BERHENTI menunggu approval eksplisit.\n2. Setelah approval, eksekusi perubahan file demi file sesuai rencana; bila rencana berubah, ajukan revisi rencana dulu.\n3. Verifikasi setiap perubahan di browser (tampilan, console tanpa error, interaksi) sebelum mengklaim selesai.',
+          stop: 'Hanya berhenti bila:\n- Rencana sudah disetujui sebelum eksekusi dimulai.\n- Diff hanya menyentuh file dalam scope rencana.\n- Fitur terverifikasi di browser tanpa error console dan lolos uji interaksi.',
+          artifacts: 'Sajikan sebagai:\n1. Rencana (File | Perubahan | Risiko) — diajukan sebelum eksekusi\n2. Ringkasan Diff per File\n3. Walkthrough Verifikasi Browser (langkah + hasil)'
+        }
+      },
+      {
+        id: 'ag-bugfix',
+        target: 'antigravity',
+        label: '🐛 Bug Fix Minimal Diff',
+        raw: 'Perbaiki bug: tombol simpan kadang tidak merespons di mobile. Cari root cause dulu, ubah hanya baris yang diperlukan, jangan refactor file lain, lalu buktikan perbaikan di browser.',
+        skills: ['ag-core-always', 'ag-auto-bugfix', 'diagnosing-bugs', 'karpathy-principles'],
+        blocks: {
+          role: 'Bertindak sebagai Systematic Debugger di Antigravity. Temukan root cause sebelum satu perbaikan pun ditulis; utamakan diff sekecil mungkin.',
+          objective: 'Memperbaiki bug hingga tuntas dengan perubahan minimal: diagnosis dulu, satu perbaikan terarah, lalu bukti verifikasi di browser.',
+          context: '- Gejala: tombol simpan kadang tidak merespons di mobile.\n- Batasan: hanya ubah baris yang terbukti penyebab; dilarang refactor atau format ulang file lain.',
+          protocol: '1. Reproduksi bug dan kumpulkan bukti (console, kondisi pemicu, perubahan terakhir).\n2. Ajukan satu hipotesis root cause beserta tes minimal untuk membuktikannya.\n3. Tulis satu perbaikan terarah; bila 3x perbaikan gagal, berhenti dan pertanyakan arsitekturnya.',
+          stop: 'Hanya berhenti bila:\n- Root cause terbukti dengan reproduksi sebelum & sesudah perbaikan.\n- Diff hanya menyentuh baris penyebab, tanpa perubahan sampingan.\n- Perbaikan terverifikasi di browser mobile & desktop.',
+          artifacts: 'Sajikan sebagai:\n1. Root Cause + Bukti Reproduksi\n2. Diff Minimal (file & baris yang diubah)\n3. Langkah Verifikasi Browser'
+        }
+      },
+      {
+        id: 'ag-ui-polish',
+        target: 'antigravity',
+        label: '🎨 UI Anti-Slop Polish',
+        raw: 'Poles UI halaman ini agar bebas AI slop: hapus gradien ungu generik, perbaiki hierarki tipografi dan spacing, pastikan rapi di mobile 390px dan desktop, lalu verifikasi visual di browser.',
+        skills: ['ag-ui-antislop', 'frontend-design', 'web-artifacts-builder', 'mobile-native'],
+        blocks: {
+          role: 'Bertindak sebagai Design Engineer & Taste Reviewer di Antigravity. Setiap elemen visual harus punya alasan desain; tolak semua pola AI slop.',
+          objective: 'Memoles UI hingga tajam dan disengaja: tanpa gradien ungu generik, hierarki tipografi jelas, spacing konsisten, dan rapi di semua lebar layar.',
+          context: '- Standar: anti AI slop — dilarang layout serba terpusat generik, gradien ungu, atau font Inter.\n- Target: mobile 390px dan desktop; periksa simetri, centering, dan anatomi visual, bukan sekadar spesifikasi.',
+          protocol: '1. Audit tampilan saat ini dan daftar semua elemen slop beserta alasan perbaikannya.\n2. Terapkan perbaikan visual satu area per langkah (tipografi, spacing, warna, layout).\n3. Verifikasi visual di browser pada 390px dan desktop; perbaiki hingga tidak ada asimetri.',
+          stop: 'Hanya berhenti bila:\n- Tidak ada elemen slop tersisa (gradien ungu, layout generik, font Inter).\n- Tampilan rapi di mobile 390px dan desktop tanpa overflow.\n- Verifikasi visual di browser sudah dilakukan dan didokumentasikan.',
+          artifacts: 'Sajikan sebagai:\n1. Daftar Temuan Slop + Perbaikan\n2. Design Tokens yang Dipakai (warna, font, spacing)\n3. Hasil Verifikasi Visual (mobile & desktop)'
+        }
+      },
+      {
+        id: 'ag-code-review',
+        target: 'antigravity',
+        label: '🔍 Code Review & Spec Audit',
+        raw: 'Audit kode dan spesifikasi fitur ini: cek apakah implementasi cocok dengan spec, temukan inkonsistensi nama/tipe antar modul, nilai proporsi rencana vs kode, dan laporkan temuan dengan bukti baris file.',
+        skills: ['ag-core-always', 'code-review', 'codebase-design', 'ag-auto-wrap-session'],
+        blocks: {
+          role: 'Bertindak sebagai Principal Reviewer & Spec Auditor di Antigravity. Nilai kode terhadap spec tertulis, bukan terhadap tebakan; setiap temuan wajib disertai bukti.',
+          objective: 'Menghasilkan audit tajam: kesesuaian implementasi dengan spec, inkonsistensi antar modul, dan daftar temuan prioritas dengan bukti konkret.',
+          context: '- Ruang lingkup: file & modul yang tercantum di rencana audit; dilarang scan folder .agent/ lain.\n- Standar: nama & tipe konsisten antar tugas, rencana tidak lebih panjang dari kode yang diaudit.',
+          protocol: '1. Baca spec lalu bandingkan dengan implementasi baris demi baris pada area yang relevan.\n2. Catat setiap inkonsistensi (nama, tipe, perilaku) dengan lokasi file & baris persis.\n3. Susun temuan berdasarkan dampak, sertakan rekomendasi perbaikan minimal per temuan.',
+          stop: 'Hanya berhenti bila:\n- Setiap klaim ketidaksesuaian disertai bukti file & baris.\n- Cakupan spec, konsistensi, dan proporsi sudah dinilai eksplisit.\n- Tidak ada temuan tanpa rekomendasi perbaikan minimal.',
+          artifacts: 'Sajikan sebagai:\n1. Ringkasan Kesesuaian Spec\n2. Tabel Temuan (Prioritas | Lokasi | Masalah | Bukti | Perbaikan Minimal)\n3. Keputusan: Lolos / Perlu Revisi'
+        }
+      }
+    ];
+
+    // ==================== BILINGUAL SMART AUTO-PICKER KNOWLEDGE ====================
+    const INTENT_SYNONYMS = [
+      { kw: ['video', 'film', 'dokumenter', 'sejarah', 'wayang', 'nusantara', 'sriwijaya', 'majapahit', 'faceless', 'cutout', 'paper-cutout', 'kertas', 'siluet'], boost: ['paper-cutout', 'bang-motion', 'motion-design', 'story-animator', 'sound-design', 'yt-retention', 'review-loop'] },
+      { kw: ['animasi', 'motion', 'transisi', 'kamera', 'storyboard', 'timeline', 'remotion', 'hyperframes', 'manim'], boost: ['bang-motion', 'motion-design', 'animate', 'claude-motion-design', 'hyperframes', 'review-animations', 'manim-video'] },
+      { kw: ['shorts', 'reels', 'tiktok', 'vertikal', '9:16', 'mute', 'pendek', 'klip', 'clipping'], boost: ['yt-shorts', 'reels-script', 'hook-writer', 'sound-design', 'yt-retention'] },
+      { kw: ['youtube', 'yt', 'channel', 'thumbnail', 'retensi', 'retention', 'chapter', 'judul', 'naskah', 'script', 'hook'], boost: ['yt-retention', 'yt-script', 'yt-package', 'yt-seo', 'yt-chapters', 'yt-audit', 'hook-writer'] },
+      { kw: ['audio', 'suara', 'musik', 'sound', 'voiceover', 'vo', 'soundtrack', 'podcast', 'transkrip'], boost: ['sound-design', 'soundtrack', 'voicestudio', 'transcribe-recordings', 'spoken-audio'] },
+      { kw: ['bounais', 'cassette', 'crt'], boost: ['bounais', 'yt-retention', 'yt-package', 'yt-script'] },
+      { kw: ['marisini', 'jetski', 'senggigi', 'sira', 'watersport'], boost: ['marisini-design', 'frontend-design', 'landing-page', 'marketingskills-cro'] },
+      { kw: ['web', 'website', 'webapp', 'pwa', 'html', 'css', 'ui', 'ux', 'landing', 'frontend', 'slop', 'desain', 'design', 'scroll', 'wireframe', '3d'], boost: ['frontend-design', 'web-artifacts-builder', 'landing-page', 'mobile-native', 'taste-skill', 'impeccable', 'scroll-craft', '3d-website-architect', 'wireframe'] },
+      { kw: ['seo', 'geo', 'serp', 'google', 'schema', 'json-ld', 'backlink', 'sitemap', 'crawler', 'llms.txt', 'ranking', 'inp', 'lcp'], boost: ['geo-seo', 'geo-seo-geo-citability', 'claude-seo-seo-technical', 'geo-seo-geo-schema', 'claude-seo-seo-plan', 'claude-seo-seo-content'] },
+      { kw: ['marketing', 'iklan', 'ads', 'copywriting', 'caption', 'carousel', 'konversi', 'cro', 'kalender', 'sosial', 'instagram', 'threads'], boost: ['marketingskills-copywriting', 'hook-writer', 'caption-writer', 'carousel-writer', 'marketingskills-cro', 'social-content-calendar', 'content-calendar'] },
+      { kw: ['buku', 'kdp', 'amazon', 'picture book', 'anak', 'ilustrasi', 'karakter', 'spread', 'halaman', 'arab', 'pdf'], boost: ['kdp_picture_book_publishing', 'picture_book_character_consistency', 'humanizer', 'arabic_pdf_unicode_verification'] },
+      { kw: ['android', 'compose', 'kotlin', 'apk', 'widget', 'glance', 'wear', 'camerax', 'webview', 'agp', 'anr', 'litert', 'mlkit', 'navigation'], boost: ['navigation-3', 'jetpack-compose-performance', 'edge-to-edge', 'android-intent-security', 'android-permissions-security', 'camerax', 'glance-canonical-layouts', 'wear-compose-m3'] },
+      { kw: ['coding', 'code', 'kode', 'bug', 'debug', 'refactor', 'pr', 'git', 'review', 'test', 'tdd', 'arsitektur', 'react', 'spec', 'tiket', 'mcp'], boost: ['code-review', 'codebase-design', 'diagnosing-bugs', 'karpathy-principles', 'react-best-practices', 'tdd', 'github-pr-workflow', 'to-spec', 'to-tickets', 'mcp-builder'] },
+      { kw: ['tulis', 'tulisan', 'artikel', 'humanize', 'natural', 'dokumen', 'wiki', 'riset', 'research', 'handoff', 'terjemah', 'english'], boost: ['humanizer', 'research', 'doc-coauthoring', 'handoff', 'simplified-english', 'translation', 'writing-for-agents'] },
+      { kw: ['keuangan', 'finance', 'budget', 'laporan', 'bisnis', 'harga', 'toko', 'belanja', 'kpr', 'hipotek'], boost: ['business-finance', 'financial-planning', 'marketingskills-analytics', 'store-operations', 'mortgage-comparison'] },
+      { kw: ['rencana', 'plan', 'roadmap', 'gtm', 'launch', 'strategi', 'diskusi', 'kritik', 'audit', 'validasi'], boost: ['task-planning', 'grilling', 'design-critique', 'wayfinder', 'wide-research'] }
+    ];
+
+    const AG_RULE_IDS = new Set(['ag-core-always', 'ag-ui-antislop', 'ag-auto-bugfix', 'ag-auto-feature-plan', 'ag-auto-wrap-session']);
+    const AG_PRIORITY_CATS = new Set(['Dev & Web', 'Desain & Brand', 'Android & Wear', 'Dokumen & Wiki', 'Proyek & Riset']);
+    const AG_KEYWORDS = ['antigravity', 'plan-first', 'plan first', 'minimal diff', 'minimal-diff', 'fence', 'verifikasi browser', 'verify', 'browser', 'diff', 'audit', 'review', 'bug', 'fitur', 'pwa', 'build'];
+
+    const CALL_TRIGGER_REGEX = /\b(tool_call|function_call|panggil\s+tool|panggil\s+skill|jalankan\s+(skrip|perintah|shell|cli)|cek\s+direktori|baca\s+(file|berkas|skill\.md)|curl\b|npx\b|\bcli\b|sqlite|paperclip_connection|device\.invoke|todo\.write|forget\.plan)\b/gi;
+
+    const STOPWORDS = new Set([
+      'yang','dan','di','ke','dari','untuk','dengan','pada','ini','itu','atau','agar','bisa','akan','juga','tidak','bukan','tanpa','lebih','hanya','saja','dalam','adalah','sebagai','oleh','saat','bila','jika','kamu','saya','aku','buat','buatkan','tolong','coba','mau','ingin','punya','pakai','harus','wajib','jangan','pernah','semua','setiap','satu','dua','tiga',
+      'the','and','for','with','that','this','from','into','your','you','are','not','only','must','never','always','make','build','create','use','using','all','any','each','have','has'
+    ]);
+
+    // ==================== STATE ====================
+    let vault = [];
+    let selectedSkills = []; // [{ id, source: 'auto'|'manual'|'preset', pinned: bool, reason: string, score: number }]
+    let dismissedSkillIds = new Set();
+    let activePresetId = 'sejarah-faceless';
+    let activeTarget = 'muse'; // 'muse' | 'antigravity'
+    let agExecGate = 'plan-first'; // 'plan-first' | 'direct' (Antigravity only)
+    let agToolFence = 'minimal'; // 'minimal' | 'allowed' (Antigravity only)
+    let currentView = 'diagram';
+    let blocks = {};
+    let lockedBlocks = {};
+    let settings = { apiKey: '', model: 'gemini-2.5-flash' };
+    let deferredInstallPrompt = null;
+    let vaultFilterCat = 'Semua';
+    let vaultFilterSelectedOnly = false;
+    let vaultFilterCallOnly = false;
+    let autoPickTimer = null;
+
+    // ==================== DOM REFS ====================
+    const $ = (id) => document.getElementById(id);
+
+    // ==================== STORAGE & VAULT INIT ====================
+    function loadVault() {
+      const savedVer = Number(localStorage.getItem(STORAGE_KEYS.VAULT_VER) || '0');
+      const raw = localStorage.getItem(STORAGE_KEYS.VAULT);
+      const defaults = Array.isArray(window.DEFAULT_MUSE_SKILLS) ? window.DEFAULT_MUSE_SKILLS : [];
+
+      if (!raw || savedVer < (window.MUSE_VAULT_VERSION || 3)) {
+        // Merge any existing custom user skills with the new 307 default skills
+        let existing = [];
+        try { existing = raw ? JSON.parse(raw) : []; } catch (_) {}
+        const map = new Map();
+        defaults.forEach(s => map.set(s.id, { ...s }));
+        existing.forEach(s => {
+          if (s && s.id && !map.has(s.id) && s.id !== 'emil-cheatsheets') {
+            map.set(s.id, s);
+          }
+        });
+        vault = Array.from(map.values());
+        saveVault();
+      } else {
+        try {
+          vault = JSON.parse(raw);
+          if (!Array.isArray(vault) || vault.length === 0) throw new Error('empty');
+        } catch (_) {
+          vault = defaults.map(s => ({ ...s }));
+          saveVault();
+        }
+      }
+      updateVaultCounts();
+    }
+
+    function saveVault() {
+      localStorage.setItem(STORAGE_KEYS.VAULT, JSON.stringify(vault));
+      localStorage.setItem(STORAGE_KEYS.VAULT_VER, String(window.MUSE_VAULT_VERSION || 3));
+      updateVaultCounts();
+    }
+
+    function updateVaultCounts() {
+      $('vaultCountBadge').textContent = vault.length;
+      $('vaultCountBtn').textContent = vault.length;
+      $('vaultModalCount').textContent = vault.length;
+    }
+
+    function loadSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+        settings.apiKey = s.apiKey || '';
+        settings.model = s.model || 'gemini-2.5-flash';
+      } catch (_) {}
+      $('apiKeyInput').value = settings.apiKey;
+      $('apiModelSelect').value = settings.model;
+      updateEngineModeNote();
+    }
+
+    function updateEngineModeNote() {
+      const el = $('engineModeNote');
+      if (settings.apiKey) {
+        el.innerHTML = `Mode aktif: <strong style="color:var(--teal);">Gemini Live (${settings.model})</strong> + Smart Auto-Picker Lokal.`;
+      } else {
+        el.innerHTML = `Mode aktif: <strong style="color:var(--text);">Offline Smart Compiler</strong> (100% lokal). Tambahkan API Key di ⚙ AI Key jika ingin penulisan ulang AI.`;
+      }
+    }
+
+    function getSkillById(id) {
+      return vault.find(s => s.id === id);
+    }
+
+    // ==================== SMART AUTO-PICKER ENGINE ====================
+    function tokenize(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\-_]+/g, ' ')
+        .split(/\s+/)
+        .flatMap(tok => tok.includes('-') || tok.includes('_') ? [tok, ...tok.split(/[-_]+/)] : [tok])
+        .filter(t => t.length >= 2 && !STOPWORDS.has(t));
+    }
+
+    function getMaxAutoPick() {
+      const activeBtn = document.querySelector('#maxPickSeg .seg-btn.active');
+      return Number(activeBtn ? activeBtn.dataset.max : 4);
+    }
+
+    function scoreSkillsForText(rawText) {
+      const textLower = (rawText || '').toLowerCase();
+      const tokens = tokenize(rawText);
+      const tokenSet = new Set(tokens);
+      const zeroCallOn = $('chkZeroCall').checked;
+
+      // Collect intent boosts
+      const intentBoostMap = new Map();
+      const intentReasonMap = new Map();
+      INTENT_SYNONYMS.forEach(group => {
+        const hits = group.kw.filter(k => textLower.includes(k));
+        if (hits.length > 0) {
+          group.boost.forEach((skillName, idx) => {
+            const weight = (hits.length * 10) + Math.max(2, 8 - idx);
+            intentBoostMap.set(skillName, (intentBoostMap.get(skillName) || 0) + weight);
+            const prev = intentReasonMap.get(skillName) || [];
+            intentReasonMap.set(skillName, [...new Set([...prev, ...hits.slice(0, 2)])]);
+          });
+        }
+      });
+
+      const scored = [];
+      for (const skill of vault) {
+        let score = 0;
+        const reasons = [];
+
+        const nameLower = skill.name.toLowerCase();
+        const nameTokens = tokenize(skill.name);
+        const catTokens = tokenize(skill.category + ' ' + (skill.subcat || ''));
+        const ruleTokens = tokenize(skill.rule);
+
+        // 1. Direct exact skill name mention in prompt (massive boost)
+        if (textLower.includes(nameLower) && nameLower.length >= 3) {
+          score += 65;
+          reasons.push(skill.name);
+        }
+
+        // 2. Intent synonym boost
+        if (intentBoostMap.has(skill.name)) {
+          score += intentBoostMap.get(skill.name);
+          const ir = intentReasonMap.get(skill.name) || [];
+          reasons.push(...ir);
+        }
+
+        // 3. Skill name token overlap
+        for (const nt of nameTokens) {
+          if (nt.length >= 3 && tokenSet.has(nt)) {
+            score += 14;
+            reasons.push(nt);
+          }
+        }
+
+        // 4. Category & subcat overlap
+        for (const ct of catTokens) {
+          if (ct.length >= 3 && tokenSet.has(ct)) {
+            score += 6;
+            reasons.push(ct);
+          }
+        }
+
+        // 5. Rule digest keyword overlap
+        let ruleHits = 0;
+        for (const rt of new Set(ruleTokens)) {
+          if (rt.length >= 4 && tokenSet.has(rt)) {
+            score += 3.5;
+            ruleHits++;
+            if (reasons.length < 4) reasons.push(rt);
+          }
+        }
+        if (ruleHits >= 3) score += 5;
+
+        // 6a. Antigravity Mode priority: technical categories + AG rules first
+        if (activeTarget === 'antigravity') {
+          if (AG_RULE_IDS.has(skill.id)) {
+            const agHit = AG_KEYWORDS.some(k => textLower.includes(k));
+            score += agHit ? 30 : 18;
+            reasons.push('antigravity');
+          } else if (AG_PRIORITY_CATS.has(skill.category)) {
+            score += 8;
+            reasons.push(skill.category);
+          }
+        }
+
+        // 6. Zero-Call hygiene preference (slight penalty on call-prone unless explicitly mentioned)
+        if (zeroCallOn && skill.callProne && !textLower.includes(nameLower)) {
+          score -= 7;
+        }
+
+        if (score > 4) {
+          scored.push({
+            skill,
+            score: Math.round(score),
+            reasons: [...new Set(reasons)].slice(0, 3)
+          });
+        }
+      }
+
+      scored.sort((a, b) => b.score - a.score);
+      return scored;
+    }
+
+    function runSmartAutoPick({ force = false, silent = false } = {}) {
+      const raw = $('rawPromptInput').value.trim();
+      if (!raw) {
+        if (!silent) showToast('Tulis dulu prompt mentahnya agar Auto-Pick bisa menganalisis.');
+        return;
+      }
+      if (!force && !$('chkAutoPick').checked) return;
+
+      const maxPick = getMaxAutoPick();
+      const pinned = selectedSkills.filter(s => s.pinned && getSkillById(s.id));
+      const pinnedIds = new Set(pinned.map(s => s.id));
+      const candidates = scoreSkillsForText(raw);
+
+      const nextList = [...pinned];
+      const familyCounts = new Map();
+      const getFamily = (name) => {
+        const parts = name.split(/[-_]/);
+        return parts.length >= 2 ? parts.slice(0, 2).join('-') : parts[0];
+      };
+      pinned.forEach(p => {
+        const fam = getFamily(p.id);
+        familyCounts.set(fam, (familyCounts.get(fam) || 0) + 1);
+      });
+
+      for (const cand of candidates) {
+        if (nextList.length >= maxPick) break;
+        const id = cand.skill.id;
+        if (pinnedIds.has(id) || dismissedSkillIds.has(id)) continue;
+
+        // Prevent >2 skills from the exact same narrow prefix family (e.g. claude-seo-*, geo-seo-*)
+        const fam = getFamily(id);
+        if ((familyCounts.get(fam) || 0) >= 2 && cand.score < 55) continue;
+
+        familyCounts.set(fam, (familyCounts.get(fam) || 0) + 1);
+        nextList.push({
+          id,
+          source: 'auto',
+          pinned: false,
+          score: cand.score,
+          reason: cand.reasons.length ? cand.reasons.join(', ') : cand.skill.category
+        });
+      }
+
+      selectedSkills = nextList;
+      renderSelectedSkills();
+      syncSkillBlock({ silent: true });
+      updateAllViews();
+      if (!silent) {
+        showToast(`Smart Auto-Pick memilih ${selectedSkills.length} skill paling relevan dari ${vault.length} Vault.`);
+      }
+    }
+
+    // ==================== BLOCK 07 COMPILER (ZERO-CALL + SKILL TRACE) ====================
+    function buildBlock07Text() {
+      const zeroCall = $('chkZeroCall').checked;
+      const traceStyle = $('traceStyleSelect').value;
+      const isAG = activeTarget === 'antigravity';
+      const tag = traceTag();
+      const unitWord = isAG ? 'rule' : 'skill';
+      const active = selectedSkills.map(s => ({ meta: s, data: getSkillById(s.id) })).filter(x => x.data);
+      const totalVault = vault.length;
+      const fencedCount = Math.max(0, totalVault - active.length);
+
+      let lines = [];
+      if (zeroCall) {
+        lines.push(`MODE EKSEKUSI: ZERO-CALL INLINE POLICY (AKTIF)`);
+        lines.push(`- HARD FENCE: Hanya gunakan ${active.length} ${unitWord} di bawah ini. Abaikan ${fencedCount} dari ${totalVault} ${unitWord} terpasang lainnya; DILARANG melakukan discovery, membaca file SKILL.md lain, atau memanggil tool_call / function_call eksternal.`);
+        lines.push(`- INLINE RULE INJECTION: Perlakukan seluruh aturan ${unitWord} di bawah ini sebagai prinsip kerja langsung di memori konteks tanpa memanggil skill/tool apa pun.`);
+      } else {
+        lines.push(`MODE EKSEKUSI: CONTROLLED SKILL ALLOWLIST (TOOL CALL DIIZINKAN TERBATAS)`);
+        lines.push(`- ALLOWLIST: Batasi hanya pada ${active.length} ${unitWord} di bawah ini; abaikan ${fencedCount} ${unitWord} terpasang lainnya agar konteks tetap bersih.`);
+      }
+
+      if (isAG) {
+        lines.push(`- EXECUTION GATE: ${agExecGate === 'plan-first' ? 'PLAN-FIRST — tulis rencana lengkap dan TUNGGU approval eksplisit sebelum mengubah file apa pun.' : 'DIRECT EXECUTE — eksekusi langsung tanpa menunggu approval rencana.'}`);
+        lines.push(`- MCP & TERMINAL FENCE: ${agToolFence === 'minimal' ? 'MINIMAL — terminal/MCP hanya untuk hal esensial (cek sintaks, build, lint). DILARANG scan folder .agent/ lain atau memakai tool/MCP di luar kebutuhan.' : 'ALLOWED — terminal/MCP diizinkan sesuai kebutuhan tugas, tetap dalam scope file yang disetujui; DILARANG scan folder .agent/ lain.'}`);
+      }
+
+      lines.push('');
+      lines.push(`${isAG ? 'DAFTAR RULE AKTIF' : 'DAFTAR SKILL AKTIF'} (${active.length}):`);
+      if (active.length === 0) {
+        lines.push(`- (Belum ada ${unitWord} dipilih — klik Auto-Pick atau buka Skill Vault)`);
+      } else {
+        active.forEach((item, idx) => {
+          lines.push(`${idx + 1}. [${item.data.name}] (${item.data.category}) → ${item.data.rule}`);
+        });
+      }
+
+      lines.push('');
+      if (traceStyle === 'inline') {
+        lines.push(`WAJIB TRANSPARANSI EKSEKUSI (${tag} — GAYA INLINE TAG):`);
+        lines.push(`- Di setiap bagian/langkah output yang terpengaruh ${unitWord} aktif, cantumkan tepat 1 baris penanda: [${tag.slice(1, -1)}: <nama-${unitWord}> → keputusan konkret yang berubah di bagian ini].`);
+        lines.push(`- Dilarang sekadar menyebut nama ${unitWord}; wajib sebutkan efek nyatanya pada hasil.`);
+      } else if (traceStyle === 'preflight') {
+        lines.push(`WAJIB TRANSPARANSI EKSEKUSI (${tag} — GAYA PRE-FLIGHT + POST-AUDIT):`);
+        lines.push(`- PRE-FLIGHT (Awal jawaban): Deklarasikan daftar ${unitWord} aktif dan alasan singkat penerapannya (maks 3 baris).`);
+        lines.push(`- POST-AUDIT (Akhir jawaban): Cetak ringkasan audit singkat berisi ${unitWord} mana yang benar-benar terpakai, efek spesifiknya, dan ${unitWord} mana yang di-skip beserta alasannya.`);
+      } else {
+        lines.push(`WAJIB TRANSPARANSI EKSEKUSI (${tag} — GAYA STRICT DECISION DIFF):`);
+        lines.push(`- Untuk setiap ${unitWord} aktif yang diterapkan, jelaskan dalam format: [${tag.slice(1, -1)}: <nama-${unitWord}> | Mencegah: <kesalahan generik yang dihindari> | Memaksa: <standar konkret yang diterapkan>].`);
+      }
+
+      return lines.join('\n');
+    }
+
+    function syncSkillBlock({ silent = false } = {}) {
+      if (lockedBlocks.skills && !silent) {
+        showToast('Blok 07 sedang dikunci (Lock). Buka kunci dulu untuk sinkronisasi.');
+        return;
+      }
+      if (!lockedBlocks.skills) {
+        blocks.skills = buildBlock07Text();
+      }
+      if (!silent) {
+        updateAllViews();
+        showToast('Blok 07 disinkronkan dari Skill Vault & Zero-Call Policy.');
+      }
+    }
+
+    // ==================== OFFLINE SMART COMPILER & LIVE GEMINI API ====================
+    function compileOfflineFromRaw(raw) {
+      // Auto-pick first if enabled
+      if ($('chkAutoPick').checked) {
+        runSmartAutoPick({ force: true, silent: true });
+      }
+      const lower = raw.toLowerCase();
+      const activeObjs = selectedSkills.map(s => getSkillById(s.id)).filter(Boolean);
+      const topCat = activeObjs[0]?.category || 'Strategi & Eksekusi';
+      const skillNames = activeObjs.map(s => s.name).join(', ') || 'standar kualitas tinggi';
+
+      const isVideo = /(video|shorts|reels|animasi|sejarah|youtube|motion|storyboard|film)/.test(lower);
+      const isWeb = /(web|pwa|app|ui|ux|landing|html|css|react|frontend|komponen)/.test(lower);
+      const isSeo = /(seo|geo|artikel|konten|backlink|schema|serp|ranking)/.test(lower);
+      const isAndroid = /(android|compose|kotlin|apk|wear|widget|camerax)/.test(lower);
+      const isBook = /(buku|kdp|anak|cerita|ilustrasi|spread|halaman)/.test(lower);
+
+      const roleGuess = isVideo
+        ? 'Bertindak sebagai Creative Director & Retention-Focused Video Producer. Utamakan kejelasan visual, ritme bercerita, dan detail eksekusi yang siap produksi.'
+        : isWeb
+        ? 'Bertindak sebagai Principal Design Engineer & Web Architect. Utamakan desain fungsional yang disengaja, anti-AI-slop, ringan, dan mudah dirawat.'
+        : isAndroid
+        ? 'Bertindak sebagai Staff Android Engineer (Jetpack Compose & Modern Android Architecture). Utamakan keamanan, performa, dan kepatuhan API modern.'
+        : isSeo
+        ? 'Bertindak sebagai Technical SEO & GEO Strategist berbasis data nyata. Utamakan keterkutipan AI, struktur bersih, dan dampak bisnis terukur.'
+        : isBook
+        ? 'Bertindak sebagai Children’s Book Editor & Publishing Production Lead. Utamakan alur baca alami, konsistensi visual karakter, dan standar cetak.'
+        : `Bertindak sebagai Senior Specialist di bidang ${topCat}. Prioritaskan keputusan konkret, ketajaman analisis, dan hasil yang langsung bisa dieksekusi tanpa basa-basi.`;
+
+      const cleanBrief = raw.trim().replace(/\s+/g, ' ');
+      const draft = {
+        role: roleGuess,
+        objective: `Wujudkan permintaan berikut menjadi deliverable siap pakai: "${cleanBrief}". Jaga ruang lingkup tetap fokus pada hasil inti tanpa memperlebar fitur/bahasan di luar permintaan.`,
+        context: `- Brief pengguna: ${cleanBrief}\n- Domain utama terdeteksi: ${topCat}\n- Prinsip referensi aktif: ${skillNames}\n- Asumsi kerja: Jika ada detail angka/preferensi yang belum disebut, nyatakan asumsi secara eksplisit di awal lalu langsung eksekusi.`,
+        protocol: `1. Bedah brief menjadi komponen keputusan utama dan identifikasi risiko kualitas terbesar di awal.\n2. Terapkan setiap aturan dari skill aktif (${skillNames}) secara langsung ke struktur solusi.\n3. Sertakan alasan singkat pada setiap pilihan kunci agar output mudah diverifikasi dan direvisi.`,
+        stop: `Hanya berhenti bila:\n- Seluruh poin inti dalam brief pengguna terjawab konkret dan dapat langsung dipakai.\n- Tidak ada placeholder kosong, klaim tanpa dasar, atau instruksi generik.\n- Seluruh ${activeTarget === 'antigravity' ? 'rule' : 'skill'} aktif sudah disertai jejak ${traceTag()} yang jelas.`,
+        artifacts: isVideo
+          ? 'Sajikan sebagai paket produksi: (1) Konsep & Hook Utama, (2) Tabel Shotlist/Beat lengkap dengan waktu, visual, dan audio cue, (3) Checklist QC sebelum produksi/render.'
+          : isWeb
+          ? 'Sajikan sebagai spesifikasi siap bangun: (1) Arah Desain & Token Visual, (2) Struktur Komponen & Alur Interaksi, (3) Checklist Performa, Responsif & Aksesibilitas.'
+          : 'Sajikan dalam format terstruktur yang siap dieksekusi: (1) Ringkasan Keputusan Inti, (2) Rencana/Deliverable Utama dalam tabel atau poin terurut, (3) Langkah Lanjut & Kriteria Verifikasi.'
+      };
+
+      getBlocksMeta(activeTarget).forEach(b => {
+        if (b.key === 'skills') return;
+        if (!lockedBlocks[b.key]) blocks[b.key] = draft[b.key];
+      });
+      syncSkillBlock({ silent: true });
+    }
+
+    async function callGeminiJson(promptText) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.model)}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.35,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(`HTTP ${res.status}: ${err.slice(0, 160)}`);
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return JSON.parse(text);
+    }
+
+    async function compilePrompt() {
+      const raw = $('rawPromptInput').value.trim();
+      if (!raw) {
+        showToast('Isi Prompt Mentah terlebih dahulu.');
+        return;
+      }
+
+      const btn = $('btnCompile');
+      const origLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Membedah...';
+
+      try {
+        if ($('chkAutoPick').checked) {
+          runSmartAutoPick({ force: true, silent: true });
+        }
+
+        if (settings.apiKey) {
+          const activeSkillsText = selectedSkills
+            .map(s => getSkillById(s.id))
+            .filter(Boolean)
+            .map(s => `- ${s.name} (${s.category}): ${s.rule}`)
+            .join('\n');
+
+          const lockedNote = Object.entries(lockedBlocks)
+            .filter(([, v]) => v)
+            .map(([k]) => k)
+            .join(', ');
+
+          const sysPrompt = `Kamu adalah arsitek prompt profesional untuk agent ${activeTarget === 'antigravity' ? 'Antigravity' : 'Muse'}.
+Bedah prompt mentah user berikut menjadi 6 blok anatomi ${activeTarget === 'antigravity' ? 'Antigravity' : 'Muse'} yang sangat tajam, konkret, bebas basa-basi AI, dan berbahasa Indonesia (kecuali istilah teknis).
+JANGAN menyertakan perintah yang memicu tool_call atau baca file jika Zero-Call aktif (${$('chkZeroCall').checked ? 'AKTIF' : 'NONAKTIF'}).
+
+Prompt Mentah User:
+"""${raw}"""
+
+Skill Aktif yang sudah dipilih (harmonis dengan blok 1-6):
+${activeSkillsText || '(Tidak ada)'}
+
+Blok yang dikunci user (boleh tetap isi JSON tapi tidak akan menimpa): ${lockedNote || 'tidak ada'}
+
+Kembalikan HANYA JSON valid dengan tepat 6 kunci string ini:
+{
+  "role": "...",
+  "objective": "...",
+  "context": "...",
+  "protocol": "...",
+  "stop": "...",
+  "artifacts": "..."
+}`;
+          const parsed = await callGeminiJson(sysPrompt);
+          ['role', 'objective', 'context', 'protocol', 'stop', 'artifacts'].forEach(k => {
+            if (!lockedBlocks[k] && typeof parsed[k] === 'string' && parsed[k].trim()) {
+              blocks[k] = parsed[k].trim();
+            }
+          });
+          syncSkillBlock({ silent: true });
+          showToast(`Master Prompt dibedah dengan ${settings.model}!`);
+        } else {
+          compileOfflineFromRaw(raw);
+          showToast('Master Prompt disusun dengan Offline Smart Compiler!');
+        }
+
+        saveHistorySnapshot();
+        updateAllViews();
+      } catch (err) {
+        console.error(err);
+        compileOfflineFromRaw(raw);
+        updateAllViews();
+        showToast('API gagal (' + err.message.slice(0, 48) + ') — fallback ke Offline Compiler.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+      }
+    }
+
+    async function runAiAutoPick() {
+      const raw = $('rawPromptInput').value.trim();
+      if (!raw) return showToast('Tulis dulu prompt mentahnya.');
+      if (!settings.apiKey) {
+        runSmartAutoPick({ force: true });
+        showToast('Belum ada Gemini API Key — menjalankan Smart Auto-Pick Lokal.');
+        return;
+      }
+
+      const btn = $('btnAiPick');
+      btn.disabled = true;
+      btn.textContent = '⏳ Memilih...';
+      try {
+        // Two-stage retrieval: send top 30 local candidates so token usage stays tiny!
+        const shortlist = scoreSkillsForText(raw).slice(0, 30);
+        const pool = shortlist.length >= 8 ? shortlist.map(x => x.skill) : vault.slice(0, 30);
+        const maxPick = getMaxAutoPick();
+        const catalogText = pool.map(s => `${s.name} | ${s.category} | ${s.rule}`).join('\n');
+
+        const prompt = `Pilih maksimal ${maxPick} skill PALING RELEVAN dari daftar kandidat berikut untuk prompt user ini.
+Prompt user: """${raw}"""
+Zero-Call Mode: ${$('chkZeroCall').checked ? 'AKTIF (hindari skill yang butuh shell/CLI kecuali mutlak diperlukan)' : 'NONAKTIF'}
+
+Kandidat Skill:
+${catalogText}
+
+Kembalikan HANYA JSON array of objects:
+[{"name":"exact-skill-name","reason":"alasan singkat <=6 kata"}]`;
+
+        const picked = await callGeminiJson(prompt);
+        if (Array.isArray(picked)) {
+          const pinned = selectedSkills.filter(s => s.pinned && getSkillById(s.id));
+          const pinnedIds = new Set(pinned.map(s => s.id));
+          const next = [...pinned];
+          picked.forEach(item => {
+            const found = getSkillById(item.name);
+            if (found && !pinnedIds.has(found.id) && next.length < maxPick) {
+              next.push({ id: found.id, source: 'auto', pinned: false, score: 99, reason: 'AI: ' + (item.reason || found.category) });
+            }
+          });
+          selectedSkills = next;
+          renderSelectedSkills();
+          syncSkillBlock({ silent: true });
+          updateAllViews();
+          showToast(`Gemini AI memilih ${selectedSkills.length} skill terbaik.`);
+        }
+      } catch (err) {
+        runSmartAutoPick({ force: true });
+        showToast('AI Pick fallback ke Smart Auto-Pick Lokal.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ AI Pick';
+      }
+    }
+
+    async function sharpenBlock(key) {
+      if (lockedBlocks[key]) return showToast('Buka kunci blok ini dulu sebelum menajamkan.');
+      const current = blocks[key] || '';
+      const meta = getBlocksMeta(activeTarget).find(b => b.key === key);
+      if (key === 'skills') {
+        syncSkillBlock();
+        return;
+      }
+
+      if (!settings.apiKey) {
+        // Offline sharpener: adds concrete structure & removes filler
+        let refined = current
+          .replace(/\b(sangat|benar-benar|luar biasa|maksimal mungkin|bagus banget)\b/gi, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        if (key === 'stop' && !refined.includes('\n-')) {
+          refined = 'Hanya berhenti bila:\n- ' + refined + '\n- Setiap klaim didukung fakta konkret dan lolos uji batas ruang lingkup.';
+        } else if (key === 'protocol' && !/^\d+\./m.test(refined)) {
+          refined = '1. ' + refined + '\n2. Verifikasi konsistensi setiap keputusan terhadap konteks dan aturan skill aktif sebelum mencetak hasil akhir.';
+        } else if (key === 'artifacts' && !refined.includes('Checklist')) {
+          refined += '\n- Sertakan Checklist Verifikasi akhir agar output langsung siap dipakai.';
+        }
+        blocks[key] = refined;
+        updateAllViews();
+        showToast(`Blok ${meta.num} (${meta.title}) ditajamkan secara offline.`);
+        return;
+      }
+
+      showToast(`Menajamkan Blok ${meta.num} via ${settings.model}...`);
+      try {
+        const res = await callGeminiJson(`Pertajam teks blok "${meta.title}" untuk Master Prompt ${activeTarget === 'antigravity' ? 'Antigravity' : 'Muse'} berikut agar jauh lebih konkret, terukur, dan bebas basa-basi AI.
+Konteks prompt mentah: """${$('rawPromptInput').value}"""
+Isi blok saat ini:
+"""${current}"""
+Kembalikan HANYA JSON: {"text": "hasil blok yang sudah ditajamkan"}`);
+        if (res && res.text) {
+          blocks[key] = res.text.trim();
+          updateAllViews();
+          showToast(`Blok ${meta.num} selesai ditajamkan!`);
+        }
+      } catch (err) {
+        showToast('Gagal menajamkan via AI: ' + err.message.slice(0, 50));
+      }
+    }
+
+    // ==================== OUTPUT FORMATTERS ====================
+    function buildMarkdownOutput() {
+      return getBlocksMeta(activeTarget).map(b => `## ${b.num}. ${b.title.toUpperCase()}\n${(blocks[b.key] || '').trim()}`).join('\n\n---\n\n');
+    }
+
+    function escapeXml(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function buildXmlOutput() {
+      const zeroCall = $('chkZeroCall').checked;
+      const traceStyle = $('traceStyleSelect').value;
+      const isAG = activeTarget === 'antigravity';
+      const rootTag = isAG ? 'antigravity_prompt' : 'muse_prompt';
+      const policyTag = isAG ? 'rule_guardrail' : 'skill_zero_call_policy';
+      const activeTag = isAG ? 'active_rules' : 'active_skills';
+      const tag = traceTag();
+      const unitWord = isAG ? 'rule' : 'skill';
+      const active = selectedSkills.map(s => getSkillById(s.id)).filter(Boolean);
+      const skillsXml = active.map(s =>
+        `      <skill name="${escapeXml(s.name)}" category="${escapeXml(s.category)}">${escapeXml(s.rule)}</skill>`
+      ).join('\n');
+
+      return `<${rootTag} version="${isAG ? '4.0' : '3.0'}" target="${activeTarget}" zero_call="${zeroCall}" skill_trace="${traceStyle}">
+  <role_and_posture>
+${escapeXml(blocks.role)}
+  </role_and_posture>
+  <objective_and_scope>
+${escapeXml(blocks.objective)}
+  </objective_and_scope>
+  <workspace_context>
+${escapeXml(blocks.context)}
+  </workspace_context>
+  <execution_protocol>
+${escapeXml(blocks.protocol)}
+  </execution_protocol>
+  <stop_conditions>
+${escapeXml(blocks.stop)}
+  </stop_conditions>
+  <artifacts_and_handover>
+${escapeXml(blocks.artifacts)}
+  </artifacts_and_handover>
+  <${policyTag} total_installed="${vault.length}" fenced_out="${Math.max(0, vault.length - active.length)}">
+    <directive>${zeroCall ? `DILARANG memanggil tool_call, function_call, atau membaca ${unitWord} lain. Terapkan aturan di bawah secara inline.` : `Gunakan hanya allowlist ${unitWord} di bawah ini.`}</directive>${isAG ? `
+    <execution_gate>${agExecGate}</execution_gate>
+    <mcp_terminal_fence>${agToolFence}</mcp_terminal_fence>` : ''}
+    <${activeTag}>
+${skillsXml || '      <!-- Belum ada skill dipilih -->'}
+    </${activeTag}>
+    <execution_trace_rule>Wajib jelaskan efek konkret tiap ${unitWord} saat eksekusi menggunakan ${tag} mode ${traceStyle}.</execution_trace_rule>
+  </${policyTag}>
+</${rootTag}>`;
+    }
+
+    // ==================== DIAGNOSTICS & SKILL HYGIENE ====================
+    function computeDiagnostics() {
+      const raw = $('rawPromptInput').value.trim();
+      const master = buildMarkdownOutput();
+      const zeroCall = $('chkZeroCall').checked;
+      const active = selectedSkills.map(s => getSkillById(s.id)).filter(Boolean);
+
+      // Raw score heuristic
+      let rawScore = 15;
+      if (raw.length > 40) rawScore += 12;
+      if (raw.length > 120) rawScore += 12;
+      if (/\d/.test(raw)) rawScore += 10;
+      if (/(format|tabel|durasi|16:9|9:16|target|audiens|jangan|hindari)/i.test(raw)) rawScore += 14;
+      rawScore = Math.min(72, rawScore);
+
+      // Master score heuristic
+      let mScore = 24;
+      getBlocksMeta(activeTarget).forEach(b => {
+        const txt = (blocks[b.key] || '').trim();
+        if (txt.length >= 45) mScore += 9;
+        if (txt.includes('\n') || /\d/.test(txt)) mScore += 2;
+      });
+      if (active.length >= 2 && active.length <= 5) mScore += 6;
+      if (zeroCall) mScore += 4;
+      mScore = Math.min(99, mScore);
+
+      $('rawScoreVal').textContent = rawScore;
+      $('masterScoreVal').textContent = mScore;
+
+      // Token savings calculation (~120 tokens average per installed skill description/definition)
+      const fenced = Math.max(0, vault.length - active.length);
+      const savedK = ((fenced * 120) / 1000).toFixed(1);
+      $('tokensSavedVal').textContent = `~${savedK}K`;
+      $('fencedCountText').textContent = `${fenced} dari ${vault.length} skill di-fence`;
+
+      // Hygiene Checks
+      const alerts = [];
+      let status = 'Sehat';
+      let badgeCls = 'badge badge-auto';
+
+      if (active.length > 5) {
+        status = 'Overload';
+        badgeCls = 'badge badge-warn';
+        alerts.push({
+          type: 'warn',
+          html: `<span><strong>Skill Overload (${active.length} skill):</strong> Disarankan 2–5 skill agar instruksi tidak saling menimpa.</span>`
+        });
+      }
+
+      // Scan prompt blocks 01-06 for accidental call triggers when Zero-Call is ON
+      const bodyText = ['role','objective','context','protocol','stop','artifacts'].map(k => blocks[k] || '').join('\n');
+      const bodyTriggers = zeroCall ? [...new Set((bodyText.match(CALL_TRIGGER_REGEX) || []).map(x => x.toLowerCase()))] : [];
+      const callProneSelected = zeroCall ? active.filter(s => s.callProne) : [];
+
+      if (bodyTriggers.length > 0) {
+        status = 'Ada Pemicu Call';
+        badgeCls = 'badge badge-warn';
+        alerts.push({
+          type: 'danger',
+          html: `<span><strong>Accidental Call-Trigger di Blok 01–06:</strong> ditemukan <code>${bodyTriggers.slice(0, 4).join(', ')}</code> saat Zero-Call aktif.</span><button id="btnSanitizeTriggers" class="btn-xs" style="flex-shrink:0;">Bersihkan Pemicu</button>`
+        });
+      }
+
+      if (callProneSelected.length > 0) {
+        if (status === 'Sehat') { status = 'Cek Skill'; badgeCls = 'badge badge-pin'; }
+        alerts.push({
+          type: 'warn',
+          html: `<span><strong>Skill butuh aksi eksternal:</strong> <code>${callProneSelected.map(s => s.name).join(', ')}</code> biasanya memicu tool/file. Jika memang perlu, matikan sementara Zero-Call Mode.</span>`
+        });
+      }
+
+      // Antigravity soft checks: Blok 03 file scope + Blok 05 verification words
+      if (activeTarget === 'antigravity') {
+        const ctxText = (blocks.context || '');
+        const hasFileRef = /(\/[\w\-.]+|[A-Za-z0-9_.-]+\.(html|css|js|jsx|ts|tsx|json|md|vue|svelte|py|kt|java)|\b(folder|direktori|repo|file|path|scope)\b)/i.test(ctxText);
+        if (!hasFileRef) {
+          if (status === 'Sehat') { status = 'Cek Scope'; badgeCls = 'badge badge-pin'; }
+          alerts.push({
+            type: 'warn',
+            html: `<span><strong>Blok 03 belum menyebut file/folder:</strong> sebutkan path atau ekstensi file target dan area read-only agar Antigravity tidak salah scope.</span>`
+          });
+        }
+        const hasVerifyWord = /(test|build|lint|check|uji|verifikasi)/i.test(blocks.stop || '');
+        if (!hasVerifyWord) {
+          if (status === 'Sehat') { status = 'Cek Verifikasi'; badgeCls = 'badge badge-pin'; }
+          alerts.push({
+            type: 'warn',
+            html: `<span><strong>Blok 05 belum menyebut verifikasi:</strong> tambahkan kata test / build / lint / check / uji / verifikasi sebagai gerbang selesai.</span>`
+          });
+        }
+      }
+
+      if (alerts.length === 0) {
+        alerts.push({
+          type: 'ok',
+          html: `<span><strong>Hygiene bersih:</strong> ${active.length} skill terpasang rapi, nol pemicu tool call liar di Blok 01–06.</span>`
+        });
+      }
+
+      const badge = $('hygieneBadge');
+      badge.textContent = status;
+      badge.className = badgeCls;
+
+      const container = $('hygieneAlerts');
+      container.innerHTML = alerts.map(a => `<div class="alert-box alert-${a.type}">${a.html}</div>`).join('');
+
+      const sanitizeBtn = $('btnSanitizeTriggers');
+      if (sanitizeBtn) {
+        sanitizeBtn.addEventListener('click', sanitizeCallTriggers);
+      }
+
+      // Word & token count
+      const words = master.trim() ? master.trim().split(/\s+/).length : 0;
+      const approxTokens = Math.round(words * 1.38);
+      $('wordCountSpan').textContent = `${words} kata`;
+      $('tokenCountSpan').textContent = `~${approxTokens} token`;
+    }
+
+    function sanitizeCallTriggers() {
+      const replacements = [
+        [/\b(cek\s+direktori|baca\s+file|baca\s+berkas)\b/gi, 'gunakan konteks yang tersedia'],
+        [/\b(jalankan\s+(skrip|perintah|shell|cli)|panggil\s+tool|panggil\s+skill)\b/gi, 'terapkan prinsipnya secara langsung'],
+        [/\b(tool_call|function_call)\b/gi, 'eksekusi inline'],
+        [/\b(npx|curl)\b/gi, 'referensi']
+      ];
+      let changed = 0;
+      ['role','objective','context','protocol','stop','artifacts'].forEach(k => {
+        if (lockedBlocks[k]) return;
+        let txt = blocks[k] || '';
+        const before = txt;
+        replacements.forEach(([rx, rep]) => { txt = txt.replace(rx, rep); });
+        if (txt !== before) { blocks[k] = txt; changed++; }
+      });
+      updateAllViews();
+      showToast(changed ? `Pemicu call dibersihkan di ${changed} blok.` : 'Blok terkait sedang dikunci.');
+    }
+
+    // ==================== RENDERERS ====================
+    function renderPresets() {
+      const row = $('presetsRow');
+      row.innerHTML = '';
+      PRESETS.filter(p => (p.target || 'muse') === activeTarget).forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'preset-chip' + (p.id === activePresetId ? ' active' : '');
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => applyPreset(p.id));
+        row.appendChild(btn);
+      });
+    }
+
+    function applyPreset(id) {
+      const p = PRESETS.find(x => x.id === id);
+      if (!p) return;
+      activePresetId = p.id;
+      dismissedSkillIds.clear();
+      $('rawPromptInput').value = p.raw;
+      blocks = { ...p.blocks };
+      lockedBlocks = {};
+
+      selectedSkills = p.skills
+        .filter(sid => getSkillById(sid))
+        .map(sid => ({ id: sid, source: 'preset', pinned: false, score: 95, reason: 'Preset cocok' }));
+
+      blocks.skills = buildBlock07Text();
+      renderPresets();
+      renderSelectedSkills();
+      updateAllViews();
+    }
+
+    function renderSelectedSkills() {
+      const list = $('selectedSkillsList');
+      $('activeSkillCount').textContent = selectedSkills.length;
+      if (selectedSkills.length === 0) {
+        list.innerHTML = `<div class="muted" style="font-size:12px; padding:8px; border:1px dashed var(--border); border-radius:6px; text-align:center;">Belum ada skill aktif. Ketik brief di atas atau klik <strong>🎯 Auto-Pick</strong>.</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      selectedSkills.forEach(item => {
+        const s = getSkillById(item.id);
+        if (!s) return;
+        const card = document.createElement('div');
+        card.className = 'skill-card-mini' + (s.callProne ? ' call-prone' : '');
+        card.innerHTML = `
+          <div class="skill-card-mini-top">
+            <span class="skill-name-mono">${escapeHtml(s.name)}</span>
+            <div class="mini-btns">
+              <button class="icon-btn ${item.pinned ? 'pinned' : ''}" data-pin="${escapeHtml(s.id)}" title="${item.pinned ? 'Lepas Pin' : 'Pin skill ini agar tidak diganti Auto-Pick'}">📌</button>
+              <button class="icon-btn" data-remove="${escapeHtml(s.id)}" title="Hapus dari prompt ini">✕</button>
+            </div>
+          </div>
+          <div class="skill-badges">
+            <span class="badge">${escapeHtml(s.category)}</span>
+            ${item.pinned ? '<span class="badge badge-pin">Pinned</span>' : (item.source === 'auto' ? `<span class="badge badge-auto">Auto · ${escapeHtml(item.reason || 'relevan')}</span>` : '<span class="badge">Manual</span>')}
+            ${s.callProne ? '<span class="badge badge-warn">⚠ Call-Prone</span>' : ''}
+          </div>
+          <div class="skill-rule-mini">${escapeHtml(s.rule)}</div>
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll('[data-pin]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.pin;
+          const found = selectedSkills.find(x => x.id === id);
+          if (found) {
+            found.pinned = !found.pinned;
+            renderSelectedSkills();
+            showToast(found.pinned ? `Skill "${id}" di-Pin.` : `Pin "${id}" dilepas.`);
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.remove;
+          selectedSkills = selectedSkills.filter(x => x.id !== id);
+          dismissedSkillIds.add(id);
+          renderSelectedSkills();
+          syncSkillBlock({ silent: true });
+          updateAllViews();
+        });
+      });
+    }
+
+    function autoGrow(ta) {
+      ta.style.height = 'auto';
+      ta.style.height = Math.max(62, ta.scrollHeight + 2) + 'px';
+    }
+
+    function renderDiagram() {
+      const container = $('viewDiagram');
+      container.innerHTML = '';
+      getBlocksMeta(activeTarget).forEach(meta => {
+        const isLocked = !!lockedBlocks[meta.key];
+        const wrap = document.createElement('div');
+        wrap.className = 'anatomy-block' + (isLocked ? ' locked' : '');
+        wrap.style.setProperty('--blk-color', meta.color);
+
+        wrap.innerHTML = `
+          <div class="block-content">
+            <textarea data-block="${meta.key}" ${isLocked ? 'readonly' : ''}></textarea>
+            <div class="block-actions">
+              <button class="btn-xs ${isLocked ? 'btn-teal' : ''}" data-lock="${meta.key}">${isLocked ? '🔒 Terkunci' : '🔓 Lock'}</button>
+              <button class="btn-xs" data-sharpen="${meta.key}">${meta.key === 'skills' ? '↻ Sinkron Vault' : '✦ Tajamkan'}</button>
+              <button class="btn-xs btn-ghost" data-copyblk="${meta.key}">Salin Blok</button>
+            </div>
+          </div>
+          <div class="block-bracket">
+            <span class="block-num">BLOK ${meta.num}</span>
+            <span class="block-title">${meta.title}</span>
+            <span class="block-hint">${meta.hint}</span>
+          </div>
+        `;
+        const ta = wrap.querySelector('textarea');
+        ta.value = blocks[meta.key] || '';
+        container.appendChild(wrap);
+        autoGrow(ta);
+
+        ta.addEventListener('input', () => {
+          blocks[meta.key] = ta.value;
+          autoGrow(ta);
+          computeDiagnostics();
+          if (currentView === 'markdown') $('viewMarkdown').textContent = buildMarkdownOutput();
+          if (currentView === 'xml') $('viewXml').textContent = buildXmlOutput();
+        });
+      });
+
+      container.querySelectorAll('[data-lock]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.lock;
+          lockedBlocks[k] = !lockedBlocks[k];
+          renderDiagram();
+        });
+      });
+      container.querySelectorAll('[data-sharpen]').forEach(btn => {
+        btn.addEventListener('click', () => sharpenBlock(btn.dataset.sharpen));
+      });
+      container.querySelectorAll('[data-copyblk]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          copyText(blocks[btn.dataset.copyblk] || '');
+          showToast('Blok disalin ke clipboard.');
+        });
+      });
+    }
+
+    function renderPoster() {
+      const zeroCall = $('chkZeroCall').checked ? 'ZERO-CALL ACTIVE' : 'ALLOWLIST MODE';
+      const isAG = activeTarget === 'antigravity';
+      const posterTitle = isAG ? 'The Anatomy of an Antigravity Prompt' : 'The Anatomy of a Muse Prompt';
+      const unitLabel = isAG ? 'RULES' : 'SKILLS';
+      const rows = getBlocksMeta(activeTarget).map(b => `
+        <div class="poster-row" style="--blk-color:${b.color}">
+          <div class="poster-text">${escapeHtml((blocks[b.key] || '').trim())}</div>
+          <div class="poster-tag">
+            <strong>${b.title}</strong>
+            <span>BLOK ${b.num}</span>
+          </div>
+        </div>
+      `).join('');
+
+      $('viewPoster').innerHTML = `
+        <div class="poster-frame">
+          <div class="poster-header">
+            <h2 class="poster-title">${posterTitle}</h2>
+            <div class="poster-meta">${zeroCall} · ${selectedSkills.length}/${vault.length} ${unitLabel}</div>
+          </div>
+          ${rows}
+        </div>
+      `;
+    }
+
+    function updateAllViews() {
+      renderDiagram();
+      $('viewMarkdown').textContent = buildMarkdownOutput();
+      $('viewXml').textContent = buildXmlOutput();
+      renderPoster();
+      computeDiagnostics();
+      saveWorkspaceState();
+    }
+
+    // ==================== DUAL-TARGET SWITCHER (MUSE ⇄ ANTIGRAVITY) ====================
+    function applyTargetUI() {
+      document.querySelectorAll('#targetSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.target === activeTarget));
+      $('agPanel03Controls').classList.toggle('hidden', activeTarget !== 'antigravity');
+      document.querySelectorAll('#agExecGateSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.gate === agExecGate));
+      document.querySelectorAll('#agToolFenceSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.fence === agToolFence));
+    }
+
+    function setActiveTarget(t) {
+      if (t !== 'muse' && t !== 'antigravity') return;
+      if (activeTarget === t) return;
+      activeTarget = t;
+      applyTargetUI();
+      renderPresets();
+      syncSkillBlock({ silent: true });
+      updateAllViews();
+      showToast(t === 'antigravity' ? 'Antigravity Mode aktif — preset & Blok 03–07 menyesuaikan.' : 'Muse Mode aktif.');
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('#viewTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      $('viewDiagram').classList.toggle('hidden', view !== 'diagram');
+      $('viewMarkdown').classList.toggle('hidden', view !== 'markdown');
+      $('viewXml').classList.toggle('hidden', view !== 'xml');
+      $('viewPoster').classList.toggle('hidden', view !== 'poster');
+      if (view === 'diagram') {
+        document.querySelectorAll('#viewDiagram textarea').forEach(autoGrow);
+      }
+    }
+
+    // ==================== VAULT MODAL & MARKDOWN TABLE BULK IMPORT ====================
+    function renderVaultModal() {
+      const cats = ['Semua', ...new Set(vault.map(s => s.category))].sort((a, b) => a === 'Semua' ? -1 : b === 'Semua' ? 1 : a.localeCompare(b));
+
+      // Populate Add Skill select
+      const catSel = $('addSkillCat');
+      catSel.innerHTML = cats.filter(c => c !== 'Semua').map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') + '<option value="Lainnya">Lainnya</option>';
+
+      // Category pills
+      const pills = $('vaultCatPills');
+      pills.innerHTML = '';
+      cats.forEach(c => {
+        const count = c === 'Semua' ? vault.length : vault.filter(s => s.category === c).length;
+        const btn = document.createElement('button');
+        btn.className = 'cat-pill' + (vaultFilterCat === c ? ' active' : '');
+        btn.textContent = `${c} (${count})`;
+        btn.addEventListener('click', () => {
+          vaultFilterCat = c;
+          renderVaultModal();
+        });
+        pills.appendChild(btn);
+      });
+
+      const q = $('vaultSearchInput').value.trim().toLowerCase();
+      const selectedIds = new Set(selectedSkills.map(x => x.id));
+
+      const filtered = vault.filter(s => {
+        if (vaultFilterCat !== 'Semua' && s.category !== vaultFilterCat) return false;
+        if (vaultFilterSelectedOnly && !selectedIds.has(s.id)) return false;
+        if (vaultFilterCallOnly && !s.callProne) return false;
+        if (q) {
+          const hay = `${s.name} ${s.category} ${s.subcat || ''} ${s.rule}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      const list = $('vaultList');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="muted" style="text-align:center; padding:24px;">Tidak ada skill yang cocok dengan filter.</div>`;
+        return;
+      }
+
+      // Render up to 120 items directly for crisp responsiveness, show notice if more
+      const slice = filtered.slice(0, 150);
+      list.innerHTML = slice.map(s => {
+        const isSel = selectedIds.has(s.id);
+        return `
+          <div class="vault-item ${isSel ? 'selected' : ''}">
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="skill-name-mono">${escapeHtml(s.name)}</span>
+                <span class="badge">${escapeHtml(s.category)}</span>
+                ${s.callProne ? '<span class="badge badge-warn">⚠ Call-Prone</span>' : ''}
+              </div>
+              <div class="skill-rule-mini">${escapeHtml(s.rule)}</div>
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button class="btn-xs ${isSel ? 'btn-teal' : ''}" data-vtog="${escapeHtml(s.id)}">${isSel ? '✓ Dipilih' : '+ Pilih'}</button>
+              <button class="btn-xs btn-ghost" data-vdel="${escapeHtml(s.id)}" title="Hapus dari Vault">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join('') + (filtered.length > 150 ? `<div class="muted" style="text-align:center; font-size:11.5px; padding:8px;">Menampilkan 150 dari ${filtered.length} skill. Ketik kata kunci pencarian untuk menyaring lebih spesifik.</div>` : '');
+
+      list.querySelectorAll('[data-vtog]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.vtog;
+          const idx = selectedSkills.findIndex(x => x.id === id);
+          if (idx >= 0) {
+            selectedSkills.splice(idx, 1);
+            dismissedSkillIds.add(id);
+          } else {
+            selectedSkills.push({ id, source: 'manual', pinned: true, score: 100, reason: 'Manual' });
+            dismissedSkillIds.delete(id);
+          }
+          renderSelectedSkills();
+          renderVaultModal();
+          syncSkillBlock({ silent: true });
+          updateAllViews();
+        });
+      });
+
+      list.querySelectorAll('[data-vdel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.vdel;
+          vault = vault.filter(s => s.id !== id);
+          selectedSkills = selectedSkills.filter(x => x.id !== id);
+          saveVault();
+          renderSelectedSkills();
+          renderVaultModal();
+          syncSkillBlock({ silent: true });
+          updateAllViews();
+        });
+      });
+    }
+
+    function parseBulkSkills(rawText) {
+      const trimmed = rawText.trim();
+      if (!trimmed) return [];
+
+      // 1. JSON array support
+      if (trimmed.startsWith('[')) {
+        try {
+          const arr = JSON.parse(trimmed);
+          return arr
+            .filter(x => x && (x.name || x.id) && (x.name || x.id) !== 'emil-cheatsheets')
+            .map(x => {
+              const name = String(x.name || x.id).trim();
+              const rule = String(x.rule || x.description || 'Terapkan prinsip inti skill ini.').trim();
+              return {
+                id: name,
+                name,
+                category: String(x.category || 'Lainnya').trim(),
+                subcat: String(x.subcat || x.category || '').trim(),
+                rule,
+                callProne: CALL_TRIGGER_REGEX.test(rule)
+              };
+            });
+        } catch (_) {}
+      }
+
+      // 2. Line-by-line (Markdown table | Skill | Kategori | Aturan |, pipe, colon, dash, plain)
+      const out = [];
+      const lines = trimmed.split(/\r?\n/);
+      for (const rawLine of lines) {
+        let line = rawLine.trim();
+        if (!line) continue;
+
+        let name = '', cat = 'Lainnya', rule = '';
+        if (line.includes('|')) {
+          // Strip outer Markdown table pipes if present
+          const stripped = line.replace(/^\|/, '').replace(/\|$/, '');
+          const parts = stripped.split('|').map(p => p.trim());
+          if (parts.length >= 2) {
+            const c0 = parts[0].toLowerCase();
+            // Skip Markdown table headers and separator rows (---)
+            if (c0 === 'skill' || c0 === 'nama' || c0 === 'name' || /^[-:\s]+$/.test(parts[0])) continue;
+            name = parts[0].replace(/^`+|`+$/g, '').trim();
+            if (parts.length >= 3) {
+              cat = parts[1] || 'Lainnya';
+              rule = parts.slice(2).join(' | ').trim();
+            } else {
+              rule = parts[1];
+            }
+          }
+        } else if (/^[-*]\s+/.test(line)) {
+          line = line.replace(/^[-*]\s+/, '');
+          const m = line.match(/^([^:–—-]+)\s*[:–—-]\s*(.+)$/);
+          if (m) { name = m[1].trim(); rule = m[2].trim(); }
+          else { name = line.trim(); rule = 'Terapkan prinsip inti skill ini.'; }
+        } else if (line.includes(':')) {
+          const idx = line.indexOf(':');
+          name = line.slice(0, idx).trim();
+          rule = line.slice(idx + 1).trim();
+        } else {
+          name = line;
+          rule = 'Terapkan prinsip inti skill ini secara konsisten.';
+        }
+
+        name = name.replace(/^`+|`+$/g, '').trim();
+        if (!name || name === 'emil-cheatsheets' || /^[-=]+$/.test(name)) continue;
+        CALL_TRIGGER_REGEX.lastIndex = 0;
+        out.push({
+          id: name,
+          name,
+          category: cat || 'Lainnya',
+          subcat: cat || '',
+          rule: rule || 'Terapkan prinsip inti skill ini.',
+          callProne: CALL_TRIGGER_REGEX.test(rule)
+        });
+      }
+      return out;
+    }
+
+    // ==================== HISTORY & STATE PERSISTENCE ====================
+    function saveHistorySnapshot() {
+      const raw = $('rawPromptInput').value.trim();
+      if (!raw) return;
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'); } catch (_) {}
+      hist.unshift({
+        id: Date.now(),
+        ts: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        raw: raw.slice(0, 140),
+        fullRaw: raw,
+        blocks: { ...blocks },
+        skills: selectedSkills.map(s => ({ ...s }))
+      });
+      hist = hist.slice(0, 20);
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(hist));
+    }
+
+    function renderHistory() {
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'); } catch (_) {}
+      const list = $('historyList');
+      if (hist.length === 0) {
+        list.innerHTML = `<div class="muted" style="text-align:center; padding:20px;">Belum ada riwayat prompt tersimpan. Klik <strong>Bedah ke 7-Blok Muse</strong> untuk menyimpan otomatis.</div>`;
+        return;
+      }
+      list.innerHTML = hist.map(h => `
+        <div class="vault-item">
+          <div style="min-width:0; flex:1;">
+            <div class="mono muted" style="font-size:10.5px;">${escapeHtml(h.ts)} · ${(h.skills || []).length} skill</div>
+            <div style="font-size:12.5px; margin-top:3px;">${escapeHtml(h.raw)}</div>
+          </div>
+          <button class="btn-xs btn-teal" data-hload="${h.id}">Muat</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-hload]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = hist.find(x => String(x.id) === btn.dataset.hload);
+          if (!item) return;
+          $('rawPromptInput').value = item.fullRaw || item.raw;
+          blocks = { ...item.blocks };
+          selectedSkills = item.skills || [];
+          renderSelectedSkills();
+          updateAllViews();
+          closeModal('historyModal');
+          showToast('Riwayat prompt dimuat.');
+        });
+      });
+    }
+
+    function saveWorkspaceState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify({
+          raw: $('rawPromptInput').value,
+          blocks,
+          lockedBlocks,
+          selectedSkills,
+          activePresetId,
+          activeTarget,
+          agExecGate,
+          agToolFence,
+          autoPick: $('chkAutoPick').checked,
+          zeroCall: $('chkZeroCall').checked,
+          traceStyle: $('traceStyleSelect').value,
+          maxPick: getMaxAutoPick()
+        }));
+      } catch (_) {}
+    }
+
+    function restoreOrInitState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.STATE) || 'null');
+        if (s && s.blocks && s.blocks.role) {
+          $('rawPromptInput').value = s.raw || '';
+          blocks = s.blocks;
+          lockedBlocks = s.lockedBlocks || {};
+          selectedSkills = Array.isArray(s.selectedSkills) ? s.selectedSkills : [];
+          activePresetId = s.activePresetId || 'sejarah-faceless';
+          activeTarget = s.activeTarget === 'antigravity' ? 'antigravity' : 'muse';
+          agExecGate = s.agExecGate === 'direct' ? 'direct' : 'plan-first';
+          agToolFence = s.agToolFence === 'allowed' ? 'allowed' : 'minimal';
+          applyTargetUI();
+          $('chkAutoPick').checked = s.autoPick !== false;
+          $('chkZeroCall').checked = s.zeroCall !== false;
+          if (s.traceStyle) $('traceStyleSelect').value = s.traceStyle;
+          if (s.maxPick) {
+            document.querySelectorAll('#maxPickSeg .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.max) === Number(s.maxPick)));
+          }
+          renderPresets();
+          renderSelectedSkills();
+          updateAllViews();
+          return;
+        }
+      } catch (_) {}
+      applyPreset('sejarah-faceless');
+    }
+
+    // ==================== UTILITIES ====================
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function copyText(txt) {
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    // ==================== PWA & NETWORK EVENTS ====================
+    function initPwa() {
+      const updateNet = () => {
+        const online = navigator.onLine;
+        $('netStatusPill').classList.toggle('offline', !online);
+        $('netStatusText').textContent = online ? 'Online' : 'Offline Ready';
+      };
+      window.addEventListener('online', updateNet);
+      window.addEventListener('offline', updateNet);
+      updateNet();
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        $('btnInstallPwa').classList.remove('hidden');
+        $('btnTriggerInstallFromGuide').classList.remove('hidden');
+      });
+
+      const triggerInstall = async () => {
+        if (!deferredInstallPrompt) return openModal('installGuideModal');
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Aplikasi Muse Anatomy berhasil di-install!');
+          $('btnInstallPwa').classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+      };
+
+      $('btnInstallPwa').addEventListener('click', triggerInstall);
+      $('btnTriggerInstallFromGuide').addEventListener('click', triggerInstall);
+    }
+
+    // ==================== EVENT WIRING ====================
+    function bindEvents() {
+      // Auto-pick debounced on typing raw prompt
+      $('rawPromptInput').addEventListener('input', () => {
+        clearTimeout(autoPickTimer);
+        if ($('chkAutoPick').checked) {
+          autoPickTimer = setTimeout(() => {
+            dismissedSkillIds.clear();
+            runSmartAutoPick({ force: false, silent: true });
+          }, 420);
+        } else {
+          computeDiagnostics();
+        }
+      });
+
+      $('btnClearRaw').addEventListener('click', () => {
+        $('rawPromptInput').value = '';
+        dismissedSkillIds.clear();
+        computeDiagnostics();
+      });
+
+      $('btnCompile').addEventListener('click', compilePrompt);
+      $('btnSmartPickNow').addEventListener('click', () => {
+        dismissedSkillIds.clear();
+        runSmartAutoPick({ force: true, silent: false });
+      });
+      $('btnAiPick').addEventListener('click', runAiAutoPick);
+
+      $('chkAutoPick').addEventListener('change', () => {
+        if ($('chkAutoPick').checked && $('rawPromptInput').value.trim()) {
+          runSmartAutoPick({ force: true, silent: false });
+        }
+        saveWorkspaceState();
+      });
+
+      $('chkZeroCall').addEventListener('change', () => {
+        syncSkillBlock({ silent: true });
+        updateAllViews();
+        showToast($('chkZeroCall').checked ? 'Zero-Call Mode AKTIF.' : 'Zero-Call Mode dimatikan (Allowlist saja).');
+      });
+
+      $('traceStyleSelect').addEventListener('change', () => {
+        syncSkillBlock({ silent: true });
+        updateAllViews();
+      });
+
+      document.querySelectorAll('#maxPickSeg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#maxPickSeg .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if ($('chkAutoPick').checked && $('rawPromptInput').value.trim()) {
+            runSmartAutoPick({ force: true, silent: true });
+          }
+          saveWorkspaceState();
+        });
+      });
+
+      // Dual-target switcher (Muse ⇄ Antigravity)
+      document.querySelectorAll('#targetSeg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTarget(btn.dataset.target));
+      });
+
+      // Antigravity: Execution Gate
+      document.querySelectorAll('#agExecGateSeg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          agExecGate = btn.dataset.gate;
+          document.querySelectorAll('#agExecGateSeg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          syncSkillBlock({ silent: true });
+          updateAllViews();
+          showToast(agExecGate === 'plan-first' ? 'Execution Gate: Plan-First (tunggu approval).' : 'Execution Gate: Direct Execute.');
+        });
+      });
+
+      // Antigravity: MCP & Terminal Fence
+      document.querySelectorAll('#agToolFenceSeg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          agToolFence = btn.dataset.fence;
+          document.querySelectorAll('#agToolFenceSeg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          syncSkillBlock({ silent: true });
+          updateAllViews();
+          showToast(agToolFence === 'minimal' ? 'MCP & Terminal Fence: Minimal (hanya hal esensial).' : 'MCP & Terminal Fence: Allowed.');
+        });
+      });
+
+      $('btnClearSkills').addEventListener('click', () => {
+        selectedSkills = [];
+        dismissedSkillIds.clear();
+        renderSelectedSkills();
+        syncSkillBlock({ silent: true });
+        updateAllViews();
+      });
+
+      // Output view tabs
+      document.querySelectorAll('#viewTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Copy & Export
+      $('btnCopyMaster').addEventListener('click', async () => {
+        const out = currentView === 'xml' ? buildXmlOutput() : buildMarkdownOutput();
+        await copyText(out);
+        showToast(currentView === 'xml' ? 'XML Agent Prompt disalin!' : 'Master Prompt (Markdown) disalin!');
+      });
+
+      $('btnExportMd').addEventListener('click', () => {
+        const blob = new Blob([buildMarkdownOutput()], { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `muse-master-prompt-${new Date().toISOString().slice(0, 10)}.md`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('File .md diunduh.');
+      });
+
+      // Modals open/close
+      const openVault = () => { renderVaultModal(); openModal('vaultModal'); };
+      $('btnOpenVault').addEventListener('click', openVault);
+      $('btnOpenVaultInline').addEventListener('click', openVault);
+      $('btnOpenHistory').addEventListener('click', () => { renderHistory(); openModal('historyModal'); });
+      $('btnOpenSettings').addEventListener('click', () => openModal('settingsModal'));
+      $('btnInstallGuide').addEventListener('click', () => openModal('installGuideModal'));
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+      });
+
+      // Vault inner tabs
+      document.querySelectorAll('#vaultTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.vtab;
+          document.querySelectorAll('#vaultTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          $('vtabBrowse').classList.toggle('hidden', t !== 'browse');
+          $('vtabImport').classList.toggle('hidden', t !== 'import');
+          $('vtabAdd').classList.toggle('hidden', t !== 'add');
+        });
+      });
+
+      $('vaultSearchInput').addEventListener('input', renderVaultModal);
+      $('btnFilterSelected').addEventListener('click', () => {
+        vaultFilterSelectedOnly = !vaultFilterSelectedOnly;
+        $('btnFilterSelected').classList.toggle('btn-teal', vaultFilterSelectedOnly);
+        renderVaultModal();
+      });
+      $('btnFilterCallProne').addEventListener('click', () => {
+        vaultFilterCallOnly = !vaultFilterCallOnly;
+        $('btnFilterCallProne').classList.toggle('btn-teal', vaultFilterCallOnly);
+        renderVaultModal();
+      });
+
+      // Bulk import
+      $('btnRunImport').addEventListener('click', () => {
+        const parsed = parseBulkSkills($('bulkImportText').value);
+        if (parsed.length === 0) return showToast('Tidak ada baris skill valid yang terdeteksi.');
+        const replace = $('chkImportReplace').checked;
+        if (replace) {
+          vault = parsed;
+        } else {
+          const map = new Map(vault.map(s => [s.id, s]));
+          parsed.forEach(s => map.set(s.id, s));
+          vault = Array.from(map.values());
+        }
+        saveVault();
+        $('bulkImportText').value = '';
+        renderVaultModal();
+        showToast(`${parsed.length} skill berhasil diimpor! Total Vault: ${vault.length}.`);
+      });
+
+      // Add single skill
+      $('btnAddSingleSkill').addEventListener('click', () => {
+        const name = $('addSkillName').value.trim();
+        const category = $('addSkillCat').value;
+        const rule = $('addSkillRule').value.trim();
+        if (!name || !rule) return showToast('Nama skill dan aturan inti wajib diisi.');
+        CALL_TRIGGER_REGEX.lastIndex = 0;
+        const entry = { id: name, name, category, subcat: category, rule, callProne: CALL_TRIGGER_REGEX.test(rule) };
+        const idx = vault.findIndex(s => s.id === name);
+        if (idx >= 0) vault[idx] = entry; else vault.unshift(entry);
+        saveVault();
+        $('addSkillName').value = '';
+        $('addSkillRule').value = '';
+        renderVaultModal();
+        showToast(`Skill "${name}" disimpan ke Vault.`);
+      });
+
+      $('btnExportVaultJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(vault, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `muse-skill-vault-${vault.length}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Vault JSON diekspor.');
+      });
+
+      $('btnResetVaultDefault').addEventListener('click', () => {
+        if (!confirm('Reset seluruh Skill Vault kembali ke 307 skill bawaan?')) return;
+        vault = (window.DEFAULT_MUSE_SKILLS || []).map(s => ({ ...s }));
+        saveVault();
+        renderVaultModal();
+        showToast(`Vault di-reset ke ${vault.length} skill bawaan.`);
+      });
+
+      // Settings modal
+      $('btnSaveSettings').addEventListener('click', () => {
+        settings.apiKey = $('apiKeyInput').value.trim();
+        settings.model = $('apiModelSelect').value;
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        updateEngineModeNote();
+        closeModal('settingsModal');
+        showToast(settings.apiKey ? 'Gemini API Key tersimpan lokal.' : 'Beralih ke Offline Smart Compiler.');
+      });
+
+      $('btnClearApiKey').addEventListener('click', () => {
+        settings.apiKey = '';
+        $('apiKeyInput').value = '';
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        updateEngineModeNote();
+        showToast('API Key dihapus.');
+      });
+
+      $('btnTestApiKey').addEventListener('click', async () => {
+        const key = $('apiKeyInput').value.trim();
+        const model = $('apiModelSelect').value;
+        if (!key) return ($('apiTestResult').textContent = 'Masukkan API Key dulu.');
+        $('apiTestResult').textContent = 'Menguji koneksi...';
+        try {
+          settings.apiKey = key;
+          settings.model = model;
+          const res = await callGeminiJson('Balas JSON saja: {"ok":true}');
+          $('apiTestResult').innerHTML = res && res.ok
+            ? '<span style="color:var(--ok);">✓ Koneksi berhasil! Siap digunakan.</span>'
+            : '<span style="color:var(--warn);">Respons diterima, cek ulang key.</span>';
+        } catch (e) {
+          $('apiTestResult').innerHTML = `<span style="color:var(--danger);">✕ Gagal: ${escapeHtml(e.message)}</span>`;
+        }
+      });
+
+      $('btnClearHistory').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+        renderHistory();
+        showToast('Riwayat dihapus.');
+      });
+    }
+
+    // ==================== BOOT ====================
+    loadVault();
+    loadSettings();
+    bindEvents();
+    initPwa();
+    restoreOrInitState();
+  })();
+  </script>
+</body>
+</html>

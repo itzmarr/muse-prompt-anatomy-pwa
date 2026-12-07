@@ -1,0 +1,30 @@
+{
+  "name": "Prompt Anatomy Studio — Muse & Antigravity",
+  "short_name": "Prompt Anatomy",
+  "description": "Studio perancangan Master Prompt 7-blok untuk Muse & Antigravity dengan 307 Skill Vault, Smart Auto-Picker, dan Zero-Call Guardrail.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0E0F11",
+  "theme_color": "#0E0F11",
+  "categories": [
+    "productivity",
+    "developer",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
