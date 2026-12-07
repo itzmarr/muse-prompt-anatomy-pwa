@@ -1,4 +1,4 @@
-const CACHE_NAME = 'muse-anatomy-pwa-v4';
+const CACHE_NAME = 'muse-anatomy-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
